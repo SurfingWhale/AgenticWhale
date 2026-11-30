@@ -1,0 +1,26 @@
+
+{
+  "name": "agenticwhale",
+  "version": "1.0.0",
+  "description": "The knowledge library and architectural north star for SurfingWhale's agentic business ecosystem.",
+  "main": "index.js",
+  "scripts": {
+    "docs:dev": "vitepress dev docs",
+    "docs:build": "vitepress build docs",
+    "docs:preview": "vitepress preview docs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SurfingWhale/AgenticWhale.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/SurfingWhale/AgenticWhale/issues"
+  },
+  "homepage": "https://github.com/SurfingWhale/AgenticWhale#readme",
+  "devDependencies": {
+    "vitepress": "^1.6.4"
+  }
+}

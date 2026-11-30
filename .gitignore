@@ -1,0 +1,13 @@
+.DS_Store
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+credentials/
+.private/
+node_modules/
+dist/
+build/
+.DS_Store

@@ -1,0 +1,87 @@
+# AgenticWhale
+
+**The knowledge library and architectural north star for SurfingWhale's agentic business ecosystem.**
+
+> Build a system where data, tools, and specialized agents help businesses operate better.
+
+**Repository type:** Private knowledge, research, architecture, and decision library  
+**Status:** Vision / Exploration  
+**Owner:** SurfingWhale
+
+---
+
+## Why this repository exists
+
+AgenticWhale documents the long-term direction, technical learning, experiments, and architectural decisions behind a modular agentic business system.
+
+It is not the monorepo for every product's source code. Each application remains independently developed and deployed in its own repository. AgenticWhale records how those products may connect to shared infrastructure, knowledge, and agents.
+
+## North Star
+
+Create an extensible platform that can:
+
+1. Store and organize business data, documents, media, and knowledge.
+2. Run specialized agents in controlled, isolated environments.
+3. Orchestrate workflows across agents and business applications.
+4. Connect to external tools and services through APIs, MCP, and other integrations.
+5. Keep humans in control of sensitive or consequential actions.
+6. Improve business productivity, decision-making, and delivery.
+
+## Ecosystem
+
+| Product / system | Responsibility | Relationship to AgenticWhale |
+|---|---|---|
+| AgenticWhale | Shared agentic infrastructure, knowledge, and orchestration | Platform vision |
+| CraftWhale | Creative and content operations | Potential business application |
+| SalesPal | Sales CRM and client workflow | Potential business application |
+| SurfingWhale Finance | Personal finance management | Potential business application |
+
+These are current project directions, not claims that integrations already exist.
+
+## Knowledge map
+
+- `01_VISION/` — mission, principles, intended outcomes
+- `02_GOALS_AND_ROADMAP/` — goals, milestones, priorities
+- `03_ARCHITECTURE/` — system concepts and architecture
+- `04_AGENT_LIBRARY/` — agent roles, responsibilities, boundaries
+- `05_BUSINESS_ECOSYSTEM/` — product landscape and integration ideas
+- `06_RESEARCH/` — technology research and comparisons
+- `07_EXPERIMENTS/` — practical tests and findings
+- `08_DECISIONS/` — architecture decision records
+
+## Evidence labels
+
+Every meaningful technical or product claim should be labeled:
+
+- **Verified** — tested directly or supported by reliable evidence.
+- **Proposed** — a design direction, not yet implemented or validated.
+- **Exploring** — an open question or research topic.
+- **Deprecated** — no longer recommended; retain context where useful.
+
+Do not describe proposed capabilities as implemented features.
+
+## Working rules
+
+1. Prefer small, documented experiments over premature infrastructure.
+2. Record the problem before selecting a technology.
+3. Keep product source code in its own repository.
+4. Avoid committing credentials, tokens, private customer data, or sensitive business records.
+5. Document trade-offs, costs, failure modes, and operational responsibilities.
+6. Keep the business outcome visible: the system exists to improve real work, not to accumulate technology.
+
+## Current state
+
+The platform is at the concept and research stage. No shared agent runtime, NAS service, or cross-product orchestration should be assumed to exist until it is implemented and verified.
+
+## First milestone
+
+Establish a clear, testable architecture for:
+
+- data and storage;
+- agent runtime and isolation;
+- orchestration and scheduling;
+- knowledge and memory;
+- integrations;
+- security, permissions, and human approval.
+
+See `02_GOALS_AND_ROADMAP/ROADMAP.md`.

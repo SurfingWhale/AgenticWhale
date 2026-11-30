@@ -1,12 +1,45 @@
-
 import { defineConfig } from 'vitepress'
 
 export default defineConfig({
   title: 'AgenticWhale',
   description: 'The knowledge library for an agentic business ecosystem',
 
+  head: [
+    [
+      'link',
+      {
+        rel: 'icon',
+        type: 'image/png',
+        href: '/surfingwhale-logo.png'
+      }
+    ],
+    [
+      'link',
+      {
+        rel: 'manifest',
+        href: '/site.webmanifest'
+      }
+    ],
+    [
+      'link',
+      {
+        rel: 'mask-icon',
+        href: '/safari-pinned-tab.svg',
+        color: '#4EDEA3'
+      }
+    ],
+    [
+      'meta',
+      {
+        name: 'theme-color',
+        content: '#0F1418'
+      }
+    ]
+  ],
+
   themeConfig: {
-	logo: '/surfingwhale-logo.png',
+    logo: '/surfingwhale-logo.png',
+
     nav: [
       { text: 'Home', link: '/' },
       { text: 'Vision', link: '/01_VISION/PRODUCT_VISION' },
@@ -46,10 +79,10 @@ export default defineConfig({
     },
 
     socialLinks: [
-  {
-    icon: 'github',
-    link: 'https://github.com/SurfingWhale/AgenticWhale'
-  }
-]
+      {
+        icon: 'github',
+        link: 'https://github.com/SurfingWhale/AgenticWhale'
+      }
+    ]
   }
 })

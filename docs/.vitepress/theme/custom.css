@@ -1,0 +1,11 @@
+.VPNavBarTitle .logo {
+  height: 72px !important;
+  width: auto !important;
+  max-height: 72px !important;
+  max-width: none !important;
+  object-fit: contain;
+}
+
+.VPNavBarTitle {
+  min-height: 80px;
+}

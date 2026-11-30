@@ -6,6 +6,7 @@ export default defineConfig({
   description: 'The knowledge library for an agentic business ecosystem',
 
   themeConfig: {
+	logo: '/surfingwhale-logo.png',
     nav: [
       { text: 'Home', link: '/' },
       { text: 'Vision', link: '/01_VISION/PRODUCT_VISION' },

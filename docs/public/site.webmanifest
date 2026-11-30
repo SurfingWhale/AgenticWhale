@@ -1,0 +1,14 @@
+{
+  "name": "AgenticWhale",
+  "short_name": "AgenticWhale",
+  "icons": [
+    {
+      "src": "/surfingwhale-logo.png",
+      "sizes": "any",
+      "type": "image/png"
+    }
+  ],
+  "theme_color": "#0F1418",
+  "background_color": "#0F1418",
+  "display": "standalone"
+}

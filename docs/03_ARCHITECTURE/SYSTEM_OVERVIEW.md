@@ -31,5 +31,5 @@ Prefer a small, maintainable starting architecture. Evaluate existing tools befo
 - Is a NAS required immediately, or can the first workflow use existing storage?
 - Which agent runtime best fits the hardware and operational budget?
 - How should jobs, state, and logs be stored?
-- Which operations require human approval?
+- Which operations require human approval? A first answer is in [AI Access Pattern](/03_ARCHITECTURE/AI_ACCESS_PATTERN).
 - How will remote access be secured?

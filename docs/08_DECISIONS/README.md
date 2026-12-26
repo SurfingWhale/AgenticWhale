@@ -4,6 +4,11 @@ Use this directory for durable decisions and their reasoning.
 
 Create one file per decision, for example `ADR-0001-repository-strategy.md`.
 
+## Decisions
+
+- [ADR-0001: Framework here, technical skills in Vibing Director](/08_DECISIONS/ADR-0001-framework-and-skills) (Accepted)
+- [ADR-0002: Assistants change data through plan, approval and undo](/08_DECISIONS/ADR-0002-assistant-writes) (Proposed)
+
 ## Decision record template
 
 # ADR-XXXX: Decision title

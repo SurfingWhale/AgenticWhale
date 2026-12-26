@@ -15,6 +15,13 @@ This directory describes potential specialized agents. A role description does n
 | Finance | Categorize and summarize financial information | No payments or financial-account actions without approval |
 | Automation | Run approved recurring workflows | Restricted to explicitly authorized tools |
 
+## Specified agents
+
+| Agent | Status |
+|---|---|
+| [Finance Assistant](/04_AGENT_LIBRARY/FINANCE_ASSISTANT) | Verified for one user |
+| [Product Builder](/04_AGENT_LIBRARY/PRODUCT_BUILDER) | Verified in one application |
+
 ## Agent specification template
 
 For each agent, document:

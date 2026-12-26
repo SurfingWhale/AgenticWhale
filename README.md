@@ -32,11 +32,12 @@ Create an extensible platform that can:
 | Product / system | Responsibility | Relationship to AgenticWhale |
 |---|---|---|
 | AgenticWhale | Shared agentic infrastructure, knowledge, and orchestration | Platform vision |
+| Vibing Director | Technical skills and code templates for building with AI | The "how" to this library's "why" |
 | CraftWhale | Creative and content operations | Potential business application |
 | SalesPal | Sales CRM and client workflow | Potential business application |
 | SurfingWhale Finance | Personal finance management | Potential business application |
 
-These are current project directions, not claims that integrations already exist.
+These are current project directions, not claims that integrations already exist. What has been tested is in `docs/07_EXPERIMENTS/`.
 
 ## Knowledge map
 

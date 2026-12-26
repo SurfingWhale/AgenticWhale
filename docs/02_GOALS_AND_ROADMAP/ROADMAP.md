@@ -22,6 +22,8 @@ This roadmap is deliberately staged. Do not advance because a technology is inte
 
 **Exit condition:** repeatable value demonstrated without requiring a dedicated server.
 
+**Evidence so far:** [EXP-0001](/07_EXPERIMENTS/EXP-0001-finance-assistant) covers the workflow, its approval points and its failures. Time saved and cost are not measured yet, so this stage stays open.
+
 ## Stage 2 — Establish data and knowledge foundations
 - [ ] Define file organization and source-of-truth rules.
 - [ ] Separate active working data from archive and backup.

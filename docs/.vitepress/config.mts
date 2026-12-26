@@ -4,6 +4,11 @@ export default defineConfig({
   title: 'AgenticWhale',
   description: 'The knowledge library for an agentic business ecosystem',
 
+  // GitHub shows README.md for a folder, VitePress wants index.md. Without this, /06_RESEARCH/ and its neighbours are 404.
+  rewrites: {
+    ':dir/README.md': ':dir/index.md'
+  },
+
   head: [
     [
       'link',
@@ -60,7 +65,10 @@ export default defineConfig({
         text: 'System',
         items: [
           { text: 'Architecture', link: '/03_ARCHITECTURE/SYSTEM_OVERVIEW' },
+          { text: 'AI Access Pattern', link: '/03_ARCHITECTURE/AI_ACCESS_PATTERN' },
           { text: 'Agent Library', link: '/04_AGENT_LIBRARY/' },
+          { text: 'Finance Assistant', link: '/04_AGENT_LIBRARY/FINANCE_ASSISTANT' },
+          { text: 'Product Builder', link: '/04_AGENT_LIBRARY/PRODUCT_BUILDER' },
           { text: 'Product Ecosystem', link: '/05_BUSINESS_ECOSYSTEM/PRODUCT_MAP' }
         ]
       },

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0F1418">
+<title>Masuk · AgenticWhale</title>
+<link rel="icon" type="image/png" href="/surfingwhale-logo.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="/login.css">
+<script src="/login.js" defer></script>
+</head>
+<body>
+<main class="card">
+  <img src="/icons/icon-192.png" alt="" width="64" height="64">
+  <h1>AgenticWhale</h1>
+  <p>Khusus owner. Masukin password lo.</p>
+  <p id="msg" class="msg" role="alert" hidden></p>
+  <form method="post" action="/api/auth/login">
+    <input type="hidden" name="next" id="next" value="/">
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" autocomplete="current-password" required maxlength="256" autofocus>
+    <button class="btn" type="submit">Masuk</button>
+  </form>
+</main>
+</body>
+</html>

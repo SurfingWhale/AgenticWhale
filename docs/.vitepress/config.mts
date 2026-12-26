@@ -2,7 +2,13 @@ import { defineConfig } from 'vitepress'
 
 export default defineConfig({
   title: 'AgenticWhale',
-  description: 'The knowledge library for an agentic business ecosystem',
+  description: 'The door to every SurfingWhale project, and its knowledge library',
+  lang: 'id-ID',
+  cleanUrls: true,
+  // Site data in its own file, not an inline script, so the CSP can stay strict.
+  metaChunk: true,
+  // Private app: keep it out of search engines (robots.txt says the same).
+  transformHead: () => [['meta', { name: 'robots', content: 'noindex, nofollow' }]],
 
   // GitHub shows README.md for a folder, VitePress wants index.md. Without this, /06_RESEARCH/ and its neighbours are 404.
   rewrites: {
@@ -18,6 +24,7 @@ export default defineConfig({
         href: '/surfingwhale-logo.png'
       }
     ],
+    ['link', { rel: 'apple-touch-icon', href: '/icons/apple-touch-icon.png' }],
     [
       'link',
       {
@@ -46,8 +53,8 @@ export default defineConfig({
     logo: '/surfingwhale-logo.png',
 
     nav: [
-      { text: 'Home', link: '/' },
-      { text: 'Vision', link: '/01_VISION/PRODUCT_VISION' },
+      { text: 'Dashboard', link: '/' },
+      { text: 'Library', link: '/library' },
       { text: 'Architecture', link: '/03_ARCHITECTURE/SYSTEM_OVERVIEW' },
       { text: 'Roadmap', link: '/02_GOALS_AND_ROADMAP/ROADMAP' }
     ],
@@ -66,6 +73,8 @@ export default defineConfig({
         items: [
           { text: 'Architecture', link: '/03_ARCHITECTURE/SYSTEM_OVERVIEW' },
           { text: 'AI Access Pattern', link: '/03_ARCHITECTURE/AI_ACCESS_PATTERN' },
+          { text: 'Lead Routing', link: '/03_ARCHITECTURE/LEAD_ROUTING' },
+          { text: 'Security', link: '/03_ARCHITECTURE/SECURITY' },
           { text: 'Agent Library', link: '/04_AGENT_LIBRARY/' },
           { text: 'Finance Assistant', link: '/04_AGENT_LIBRARY/FINANCE_ASSISTANT' },
           { text: 'Product Builder', link: '/04_AGENT_LIBRARY/PRODUCT_BUILDER' },

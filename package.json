@@ -1,10 +1,12 @@
-
 {
   "name": "agenticwhale",
   "version": "1.0.0",
-  "description": "The knowledge library and architectural north star for SurfingWhale's agentic business ecosystem.",
-  "main": "index.js",
+  "description": "AgenticWhale: the owner's door to every SurfingWhale project, its lead gateway and its knowledge library.",
   "scripts": {
+    "dev": "vitepress dev docs",
+    "build": "vitepress build docs && node scripts/check-csp.mjs",
+    "preview": "node scripts/serve.mjs",
+    "test": "node --test test/*.test.mjs",
     "docs:dev": "vitepress dev docs",
     "docs:build": "vitepress build docs",
     "docs:preview": "vitepress preview docs"
@@ -22,5 +24,13 @@
   "homepage": "https://github.com/SurfingWhale/AgenticWhale#readme",
   "devDependencies": {
     "vitepress": "^1.6.4"
+  },
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "overrides": {
+    "vite": "^6.4.6"
   }
 }

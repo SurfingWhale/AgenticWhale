@@ -1,11 +1,43 @@
 # AgenticWhale
 
-**The knowledge library and architectural north star for SurfingWhale's agentic business ecosystem.**
+**The owner's door to every SurfingWhale project: a private dashboard, the lead gateway, and the knowledge library behind them.**
+
+Live at `agentic-whale.vercel.app` (owner login). Installable as an app (PWA).
+
+## The app
+
+| Part | Where | What it does |
+|---|---|---|
+| Dashboard | `/` | Each app's health, which sites can send leads, which secrets are still missing |
+| Library | `/library` and the docs | Vision, architecture, decisions, experiments |
+| Lead door | `POST /api/leads` | Signed leads from every site, checked and routed to SalesPal ([Lead Routing](docs/03_ARCHITECTURE/LEAD_ROUTING.md)) |
+| Login | `/login` | Owner only ([Security](docs/03_ARCHITECTURE/SECURITY.md)) |
+
+```text
+middleware.js        owner gate for every page and file
+auth/                session cookie and the public-path list
+api/                 Vercel functions: leads, status, auth/login, auth/logout
+gateway/             lead routing, signatures, rate limits, the app list (apps.mjs)
+docs/                VitePress: dashboard (index.md), library, theme, PWA files in public/
+scripts/             CSP check after build, local preview server
+test/                node --test
+```
+
+Run it locally:
+
+```bash
+npm ci
+npm test
+npm run build
+AW_ADMIN_PASSWORD='at-least-12-chars' AW_SESSION_SECRET="$(openssl rand -hex 32)" npm run preview
+```
+
+Vercel environment variables are listed in [Security](docs/03_ARCHITECTURE/SECURITY.md#secrets). Add or rename a project in `gateway/apps.mjs`.
 
 > Build a system where data, tools, and specialized agents help businesses operate better.
 
-**Repository type:** Private knowledge, research, architecture, and decision library  
-**Status:** Vision / Exploration  
+**Repository type:** Owner app, lead gateway, and knowledge library  
+**Status:** Dashboard and lead door built; the wider platform is still exploration  
 **Owner:** SurfingWhale
 
 ---
@@ -65,14 +97,16 @@ Do not describe proposed capabilities as implemented features.
 
 1. Prefer small, documented experiments over premature infrastructure.
 2. Record the problem before selecting a technology.
-3. Keep product source code in its own repository.
+3. Keep product source code in its own repository. The exception is shared routing between products, such as the lead door.
 4. Avoid committing credentials, tokens, private customer data, or sensitive business records.
 5. Document trade-offs, costs, failure modes, and operational responsibilities.
 6. Keep the business outcome visible: the system exists to improve real work, not to accumulate technology.
 
 ## Current state
 
-The platform is at the concept and research stage. No shared agent runtime, NAS service, or cross-product orchestration should be assumed to exist until it is implemented and verified.
+The owner dashboard, login and lead door are built (see [Security](docs/03_ARCHITECTURE/SECURITY.md)). The wider platform (shared agent runtime, NAS, cross-product orchestration) is still at the concept and research stage and should not be assumed to exist until it is implemented and verified.
+
+One small piece of orchestration is being built: the lead door, `POST /api/leads` (`api/`, `gateway/`, tests in `test/`). Sites send their leads here and AgenticWhale routes them to SalesPal. See `docs/03_ARCHITECTURE/LEAD_ROUTING.md` and ADR-0003. It is **Proposed** until it runs in production.
 
 ## First milestone
 

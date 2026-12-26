@@ -66,6 +66,7 @@ export default defineConfig({
         items: [
           { text: 'Architecture', link: '/03_ARCHITECTURE/SYSTEM_OVERVIEW' },
           { text: 'AI Access Pattern', link: '/03_ARCHITECTURE/AI_ACCESS_PATTERN' },
+          { text: 'Lead Routing', link: '/03_ARCHITECTURE/LEAD_ROUTING' },
           { text: 'Agent Library', link: '/04_AGENT_LIBRARY/' },
           { text: 'Finance Assistant', link: '/04_AGENT_LIBRARY/FINANCE_ASSISTANT' },
           { text: 'Product Builder', link: '/04_AGENT_LIBRARY/PRODUCT_BUILDER' },

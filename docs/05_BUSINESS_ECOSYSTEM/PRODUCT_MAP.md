@@ -16,8 +16,9 @@ AgenticWhale is intended to provide shared infrastructure and coordination capab
 | Product | AI access | Next step (Proposed) |
 |---|---|---|
 | SurfingWhale Finance | **Verified:** own MCP server with read, approved writes and undo. Not connected to other products. | Measure time saved |
-| SalesPal | On hold by its own roadmap until the main application is stable | Reliable saves and human-like tests first, then a read-only server |
+| SalesPal | **Verified:** own MCP server (live 2026-12-26). **Proposed:** receives every site's leads through AgenticWhale ([Lead Routing](/03_ARCHITECTURE/LEAD_ROUTING)) | Leads from all sites in one place |
 | CraftWhale | Not assessed | Project checkup |
+| CraftLeadTree | Ops board: receives SalesPal's `invoice.paid` / `quote.accepted`. Not a lead source | Keep as ops; route its events through AgenticWhale later |
 
 The pattern is described in [AI Access Pattern](/03_ARCHITECTURE/AI_ACCESS_PATTERN).
 

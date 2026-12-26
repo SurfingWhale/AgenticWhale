@@ -65,14 +65,16 @@ Do not describe proposed capabilities as implemented features.
 
 1. Prefer small, documented experiments over premature infrastructure.
 2. Record the problem before selecting a technology.
-3. Keep product source code in its own repository.
+3. Keep product source code in its own repository. The exception is shared routing between products, such as the lead door.
 4. Avoid committing credentials, tokens, private customer data, or sensitive business records.
 5. Document trade-offs, costs, failure modes, and operational responsibilities.
 6. Keep the business outcome visible: the system exists to improve real work, not to accumulate technology.
 
 ## Current state
 
-The platform is at the concept and research stage. No shared agent runtime, NAS service, or cross-product orchestration should be assumed to exist until it is implemented and verified.
+The platform is at the concept and research stage. No shared agent runtime or NAS service should be assumed to exist until it is implemented and verified.
+
+One small piece of orchestration is being built: the lead door, `POST /api/leads` (`api/`, `gateway/`, tests in `test/`). Sites send their leads here and AgenticWhale routes them to SalesPal. See `docs/03_ARCHITECTURE/LEAD_ROUTING.md` and ADR-0003. It is **Proposed** until it runs in production.
 
 ## First milestone
 

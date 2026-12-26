@@ -3,8 +3,10 @@ import { ref, computed, onMounted } from 'vue'
 
 type Health = { state: 'up' | 'down' | 'n/a'; code?: number; ms?: number; error?: string }
 type App = { id: string; name: string; role: string; job: string; url?: string; repo?: string; site?: string; health: Health }
+type Source = { id: string; name: string; state: 'ok' | 'partial' | 'down' | 'not set up'; facts: { label: string; value: string }[]; note?: string }
 type Status = {
   at: string
+  sources?: Source[]
   apps: App[]
   gateway: { sites: { site: string; env: string; set: boolean }[]; routes: { kind: string; app: string; env: string; set: boolean }[] }
 }
@@ -41,6 +43,8 @@ const missing = computed(() => [
   ...(data.value?.gateway.sites.filter((s) => !s.set).map((s) => s.env) ?? []),
 ])
 const when = computed(() => data.value ? new Date(data.value.at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) : '')
+const sourceLabel = (s: Source) => ({ ok: 'Lancar', partial: 'Sebagian', down: 'Gak jawab', 'not set up': 'Belum disetel' } as Record<string, string>)[s.state] || s.state
+const sourceTone = (s: Source) => s.state === 'ok' ? 'is-ok' : s.state === 'down' ? 'is-bad' : 'is-warn'
 const host = (u?: string) => (u ? new URL(u).host : '')
 const label = (h: Health) => h.state === 'up' ? `Nyala${h.ms ? ` · ${h.ms} ms` : ''}` : h.state === 'down' ? (h.error || `Error ${h.code ?? ''}`) : 'Tanpa server'
 </script>
@@ -65,6 +69,25 @@ const label = (h: Health) => h.state === 'up' ? `Nyala${h.ms ? ` · ${h.ms} ms` 
       <div class="aw-stat"><span class="aw-num">{{ data ? `${sitesReady}/${data.gateway.sites.length}` : '…' }}</span><span>situs siap kirim lead</span></div>
       <div class="aw-stat" :class="leadRoute && !leadRoute.set ? 'is-warn' : ''">
         <span class="aw-num">{{ !data ? '…' : leadRoute?.set ? 'Siap' : 'Belum' }}</span><span>rute lead ke Sales Pal</span>
+      </div>
+    </section>
+
+    <section class="aw-panel" aria-label="Kabar dari app">
+      <h2>Kabar dari app</h2>
+      <div class="aw-sources">
+        <article v-for="src in data?.sources ?? []" :key="src.id" class="aw-source">
+          <header class="aw-source-head">
+            <h3>{{ src.name }}</h3>
+            <span class="aw-tag" :class="sourceTone(src)">{{ sourceLabel(src) }}</span>
+          </header>
+          <dl class="aw-facts">
+            <template v-for="f in src.facts" :key="f.label">
+              <dt>{{ f.label }}</dt><dd>{{ f.value }}</dd>
+            </template>
+          </dl>
+          <p v-if="src.note" class="aw-note">{{ src.note }}</p>
+        </article>
+        <p v-if="!data && !error" class="aw-muted">Lagi nanya ke app…</p>
       </div>
     </section>
 
@@ -153,10 +176,19 @@ const label = (h: Health) => h.state === 'up' ? `Nyala${h.ms ? ` · ${h.ms} ms` 
 .aw-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; background: var(--vp-c-text-3); }
 .aw-dot.is-up { background: var(--vp-c-success-1); }
 .aw-dot.is-down { background: var(--vp-c-danger-1); }
+.aw-sources { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.aw-source { background: var(--vp-c-bg); border: 1px solid var(--vp-c-divider); border-radius: 10px; padding: 12px; height: 230px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+.aw-source-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.aw-source-head h3 { font-size: 15px; font-weight: 600; margin: 0; }
+.aw-facts { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; margin: 0; font-size: 13px; }
+.aw-facts dt { color: var(--vp-c-text-2); }
+.aw-facts dd { margin: 0; font-weight: 500; overflow-wrap: anywhere; }
+.aw-note { font-size: 12px; color: var(--vp-c-text-2); margin: auto 0 0; line-height: 1.4; }
+.aw-tag.is-bad { background: var(--vp-c-danger-soft); color: var(--vp-c-danger-1); }
 .aw-links { display: flex; flex-wrap: wrap; gap: 8px; }
 .aw-links a { padding: 6px 12px; border-radius: 8px; background: var(--vp-c-default-soft); text-decoration: none; font-weight: 500; }
 @media (max-width: 760px) {
-  .aw-grid, .aw-stats { grid-template-columns: 1fr; }
+  .aw-grid, .aw-stats, .aw-sources { grid-template-columns: 1fr; }
   .aw-list { height: 300px; }
 }
 </style>

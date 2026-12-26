@@ -44,6 +44,10 @@ visitor ─ form ─> site /api/lead ──signed (site secret)──> AgenticWh
 
 A site whose secret is missing gets `503` and keeps working: each site still saves or shows the lead the way it did before.
 
+## Status
+
+`GET /api/leads` only says the door exists. Which sites and routes are set up is on the owner's dashboard (`GET /api/status`, login required).
+
 ## Limits
 
 - The rate limit lives in each instance's memory: it stops a burst, not a slow flood across many instances. Moving the counters to a store is the next step if spam gets through.

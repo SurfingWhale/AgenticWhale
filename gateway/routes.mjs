@@ -8,6 +8,7 @@
 export const ROUTES = {
   lead: {
     app: "salespal",
+    secretName: "SALESPAL_INBOUND_SECRET",
     url: () => process.env.SALESPAL_INBOUND_URL || "https://salespal-alpha.vercel.app/api/inbound",
     secret: () => process.env.SALESPAL_INBOUND_SECRET || "",
   },

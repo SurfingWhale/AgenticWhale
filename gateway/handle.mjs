@@ -16,17 +16,24 @@ const json = (status, body) => new Response(JSON.stringify(body), {
 
 const log = (fields) => console.log(JSON.stringify({ at: "agenticwhale.leads", ...fields }));
 
+// Public GET: only says the door exists. Which sites and routes are set up
+// is for the owner, in /api/status.
 export async function status() {
-  return json(200, {
+  return json(200, { endpoint: "POST /api/leads" });
+}
+
+export function gatewayStatus() {
+  return {
     endpoint: "POST /api/leads",
-    routes: Object.keys(ROUTES),
     // Which sites can send today, never the secrets themselves.
-    sites: Object.fromEntries(SITES.map((s) => [s, Boolean(siteSecret(s))])),
-    salespal: Boolean(ROUTES.lead.secret()),
-  });
+    sites: SITES.map((s) => ({ site: s, env: siteSecretName(s), set: Boolean(siteSecret(s)) })),
+    routes: Object.entries(ROUTES).map(([kind, r]) => ({ kind, app: r.app, env: r.secretName, set: Boolean(r.secret()) })),
+  };
 }
 
 export async function handle(request, { fetchImpl = fetch } = {}) {
+  // Refuse a big body before reading it, when the sender says its size.
+  if (Number(request.headers.get("content-length") || 0) > 8000) return json(413, { error: "too large" });
   const raw = await request.text();
   if (raw.length > 8000) return json(413, { error: "too large" });
   const site = request.headers.get("x-aw-site") || "";

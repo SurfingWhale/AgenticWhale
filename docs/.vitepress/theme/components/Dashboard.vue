@@ -1,0 +1,162 @@
+<script setup lang="ts">
+import { ref, computed, onMounted } from 'vue'
+
+type Health = { state: 'up' | 'down' | 'n/a'; code?: number; ms?: number; error?: string }
+type App = { id: string; name: string; role: string; job: string; url?: string; repo?: string; site?: string; health: Health }
+type Status = {
+  at: string
+  apps: App[]
+  gateway: { sites: { site: string; env: string; set: boolean }[]; routes: { kind: string; app: string; env: string; set: boolean }[] }
+}
+
+const data = ref<Status | null>(null)
+const error = ref('')
+const loading = ref(false)
+
+async function load() {
+  loading.value = true
+  error.value = ''
+  try {
+    const res = await fetch('/api/status', { credentials: 'same-origin', cache: 'no-store' })
+    if (res.status === 401) { location.href = '/login?next=/'; return }
+    if (!res.ok) throw new Error(`status ${res.status}`)
+    data.value = await res.json()
+  } catch (e: any) {
+    error.value = navigator.onLine ? `Gagal ambil status (${e?.message || e})` : 'Lagi offline. Data terakhir gak bisa diambil.'
+  } finally {
+    loading.value = false
+  }
+}
+onMounted(load)
+
+const apps = computed(() => data.value?.apps.filter((a) => a.role !== 'site') ?? [])
+const sites = computed(() => data.value?.apps.filter((a) => a.role === 'site') ?? [])
+const upCount = computed(() => data.value?.apps.filter((a) => a.health.state === 'up').length ?? 0)
+const checkable = computed(() => data.value?.apps.filter((a) => a.health.state !== 'n/a').length ?? 0)
+const siteSecret = (site?: string) => data.value?.gateway.sites.find((s) => s.site === site)
+const sitesReady = computed(() => data.value?.gateway.sites.filter((s) => s.set).length ?? 0)
+const leadRoute = computed(() => data.value?.gateway.routes.find((r) => r.kind === 'lead'))
+const missing = computed(() => [
+  ...(data.value?.gateway.routes.filter((r) => !r.set).map((r) => r.env) ?? []),
+  ...(data.value?.gateway.sites.filter((s) => !s.set).map((s) => s.env) ?? []),
+])
+const when = computed(() => data.value ? new Date(data.value.at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) : '')
+const host = (u?: string) => (u ? new URL(u).host : '')
+const label = (h: Health) => h.state === 'up' ? `Nyala${h.ms ? ` · ${h.ms} ms` : ''}` : h.state === 'down' ? (h.error || `Error ${h.code ?? ''}`) : 'Tanpa server'
+</script>
+
+<template>
+  <div class="aw-dash">
+    <header class="aw-head">
+      <div>
+        <h1>AgenticWhale</h1>
+        <p class="aw-sub">Pintu masuk semua project lo.</p>
+      </div>
+      <div class="aw-actions">
+        <span v-if="when" class="aw-muted">Dicek {{ when }}</span>
+        <button class="aw-btn" :disabled="loading" @click="load">{{ loading ? 'Ngecek…' : 'Cek ulang' }}</button>
+      </div>
+    </header>
+
+    <p v-if="error" class="aw-error" role="alert">{{ error }}</p>
+
+    <section class="aw-stats" aria-label="Ringkasan">
+      <div class="aw-stat"><span class="aw-num">{{ data ? `${upCount}/${checkable}` : '…' }}</span><span>app nyala</span></div>
+      <div class="aw-stat"><span class="aw-num">{{ data ? `${sitesReady}/${data.gateway.sites.length}` : '…' }}</span><span>situs siap kirim lead</span></div>
+      <div class="aw-stat" :class="leadRoute && !leadRoute.set ? 'is-warn' : ''">
+        <span class="aw-num">{{ !data ? '…' : leadRoute?.set ? 'Siap' : 'Belum' }}</span><span>rute lead ke Sales Pal</span>
+      </div>
+    </section>
+
+    <div class="aw-grid">
+      <section class="aw-panel">
+        <h2>Apps</h2>
+        <ul class="aw-list">
+          <li v-for="a in apps" :key="a.id" class="aw-row">
+            <span class="aw-dot" :class="`is-${a.health.state}`" aria-hidden="true"></span>
+            <div class="aw-main">
+              <a v-if="a.url" :href="a.url" target="_blank" rel="noopener noreferrer" class="aw-name">{{ a.name }}</a>
+              <a v-else-if="a.repo" :href="`https://github.com/${a.repo}`" target="_blank" rel="noopener noreferrer" class="aw-name">{{ a.name }}</a>
+              <span class="aw-muted">{{ a.job }}</span>
+            </div>
+            <span class="aw-tag">{{ label(a.health) }}</span>
+          </li>
+          <li v-if="!data && !error" class="aw-muted aw-row">Lagi ngecek…</li>
+        </ul>
+      </section>
+
+      <section class="aw-panel">
+        <h2>Pintu lead</h2>
+        <ul class="aw-list">
+          <li v-for="s in sites" :key="s.id" class="aw-row">
+            <span class="aw-dot" :class="`is-${s.health.state}`" aria-hidden="true"></span>
+            <div class="aw-main">
+              <a :href="s.url" target="_blank" rel="noopener noreferrer" class="aw-name">{{ s.name }}</a>
+              <span class="aw-muted">{{ host(s.url) }}</span>
+            </div>
+            <span class="aw-tag" :class="siteSecret(s.site)?.set ? 'is-ok' : 'is-warn'">{{ siteSecret(s.site)?.set ? 'Secret ada' : 'Secret belum' }}</span>
+          </li>
+        </ul>
+      </section>
+    </div>
+
+    <section class="aw-panel" v-if="missing.length">
+      <h2>Yang masih nunggu lo</h2>
+      <p class="aw-muted">Isi di Vercel → agentic-whale → Settings → Environment Variables (Production). Nilainya acak, 32+ karakter, sama persis dengan pasangannya di app/situs tujuan.</p>
+      <ul class="aw-list aw-short">
+        <li v-for="m in missing" :key="m" class="aw-row"><code>{{ m }}</code></li>
+      </ul>
+    </section>
+
+    <section class="aw-panel">
+      <h2>Library</h2>
+      <nav class="aw-links">
+        <a href="/library">Semua dokumen</a>
+        <a href="/03_ARCHITECTURE/SYSTEM_OVERVIEW">Arsitektur</a>
+        <a href="/03_ARCHITECTURE/LEAD_ROUTING">Lead routing</a>
+        <a href="/03_ARCHITECTURE/SECURITY">Keamanan</a>
+        <a href="/02_GOALS_AND_ROADMAP/ROADMAP">Roadmap</a>
+        <a href="/08_DECISIONS/">Keputusan (ADR)</a>
+      </nav>
+    </section>
+  </div>
+</template>
+
+<style scoped>
+.aw-dash { max-width: 1100px; margin: 0 auto; padding: 32px 24px 64px; }
+.aw-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+.aw-head h1 { font-size: 28px; font-weight: 700; margin: 0; line-height: 1.2; }
+.aw-sub { margin: 4px 0 0; color: var(--vp-c-text-2); }
+.aw-actions { display: flex; align-items: center; gap: 12px; }
+.aw-btn { border: 1px solid var(--vp-c-brand-1); color: var(--vp-c-brand-1); border-radius: 8px; padding: 6px 14px; font-weight: 600; }
+.aw-btn:disabled { opacity: .6; }
+.aw-error { background: var(--vp-c-danger-soft); color: var(--vp-c-danger-1); padding: 10px 14px; border-radius: 8px; }
+.aw-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
+.aw-stat { background: var(--vp-c-bg-soft); border: 1px solid var(--vp-c-divider); border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 2px; }
+.aw-stat.is-warn { border-color: var(--vp-c-warning-1); }
+.aw-num { font-size: 24px; font-weight: 700; }
+.aw-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+.aw-panel { background: var(--vp-c-bg-soft); border: 1px solid var(--vp-c-divider); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+.aw-grid .aw-panel { margin-bottom: 0; }
+.aw-panel h2 { font-size: 16px; font-weight: 600; margin: 0 0 10px; border: 0; padding: 0; }
+/* Lists that can grow scroll inside a box of fixed height. */
+.aw-list { list-style: none; padding: 0; margin: 0; height: 340px; overflow-y: auto; }
+.aw-list.aw-short { height: 160px; }
+.aw-row { display: flex; align-items: center; gap: 10px; padding: 8px 4px; border-bottom: 1px solid var(--vp-c-divider); margin: 0; }
+.aw-main { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.aw-name { font-weight: 600; text-decoration: none; }
+.aw-muted { color: var(--vp-c-text-2); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.aw-panel > .aw-muted { white-space: normal; margin: 0 0 8px; }
+.aw-tag { font-size: 12px; white-space: nowrap; padding: 2px 8px; border-radius: 999px; background: var(--vp-c-default-soft); }
+.aw-tag.is-ok { background: var(--vp-c-success-soft); color: var(--vp-c-success-1); }
+.aw-tag.is-warn { background: var(--vp-c-warning-soft); color: var(--vp-c-warning-1); }
+.aw-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; background: var(--vp-c-text-3); }
+.aw-dot.is-up { background: var(--vp-c-success-1); }
+.aw-dot.is-down { background: var(--vp-c-danger-1); }
+.aw-links { display: flex; flex-wrap: wrap; gap: 8px; }
+.aw-links a { padding: 6px 12px; border-radius: 8px; background: var(--vp-c-default-soft); text-decoration: none; font-weight: 500; }
+@media (max-width: 760px) {
+  .aw-grid, .aw-stats { grid-template-columns: 1fr; }
+  .aw-list { height: 300px; }
+}
+</style>

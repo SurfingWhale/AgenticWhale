@@ -85,3 +85,10 @@ test("destination down: the site hears 502, not success", async () => {
   const res = await handle(req({ kind: "lead", id: "test_down_0001", lead: good() }));
   assert.equal(res.status, 502);
 });
+
+test("public GET says only that the door exists; a big body is refused unread", async () => {
+  const { status } = await import("../gateway/handle.mjs");
+  assert.deepEqual(await (await status()).json(), { endpoint: "POST /api/leads" });
+  const res = await handle(new Request("https://aw.test/api/leads", { method: "POST", body: "x", headers: { "content-length": "9000" } }));
+  assert.equal(res.status, 413);
+});

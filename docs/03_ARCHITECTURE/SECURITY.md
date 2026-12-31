@@ -9,7 +9,7 @@ AgenticWhale is the owner's door to every project. Only the owner gets in. The o
 | Path | Who | Protection |
 |---|---|---|
 | Dashboard `/`, the library, every doc, `/assets/*` | Owner only | `middleware.js` checks the session cookie before any page or file is served |
-| `GET /api/status` | Owner only | The middleware, then the function checks the session again |
+| `GET /api/status` | Owner only | The middleware, then the function checks the session again. It asks Sales Pal for lead counts with a signed request (`SALESPAL_INBOUND_SECRET`), FinWhale only whether it answers, GitHub for Vibing Director's skills |
 | `POST /api/leads` | His sites' servers | HMAC signature per site, 5-minute window, schema v1, spam check, rate limits ([Lead Routing](/03_ARCHITECTURE/LEAD_ROUTING)) |
 | `GET /api/leads` | Anyone | Says only that the door exists |
 | `/login`, `/api/auth/*`, `/offline`, icons, manifest, `sw.js`, `robots.txt` | Anyone | Contain nothing private |
@@ -44,6 +44,7 @@ All in Vercel → agentic-whale → Settings → Environment Variables. None in 
 | `AW_SESSION_SECRET` | Signing the session | Same |
 | `SALESPAL_INBOUND_SECRET` | Lead route to SalesPal | Leads can flow |
 | `AW_SITE_SECRET_<SITE>` | One per site that sends leads | That site can send |
+| `AW_GITHUB_TOKEN` | Read-only GitHub token (fine-grained, Contents: read, only `vibing_director`) for the dashboard's Vibing Director card | Optional |
 
 The dashboard lists which ones are still missing, by name only.
 

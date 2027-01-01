@@ -16,7 +16,24 @@ const API = {
   "/api/auth/login": () => import("../api/auth/login.mjs"),
   "/api/auth/logout": () => import("../api/auth/logout.mjs"),
   "/api/auth/passkey": () => import("../api/auth/passkey/index.mjs"),
+  "/api/focus": () => import("../api/focus.mjs"),
+  "/api/mcp": () => import("../api/mcp.mjs"),
+  "/api/oauth/meta": () => import("../api/oauth/meta.mjs"),
+  "/api/oauth/register": () => import("../api/oauth/register.mjs"),
+  "/api/oauth/token": () => import("../api/oauth/token.mjs"),
+  "/api/oauth/authorize": () => import("../api/oauth/authorize.mjs"),
 };
+
+// vercel.json rewrites, applied after the middleware like on Vercel.
+function rewrite(url) {
+  for (const r of cfg.rewrites || []) {
+    if (r.source !== url.pathname) continue;
+    const to = new URL(r.destination, url);
+    for (const [k, v] of url.searchParams) if (!to.searchParams.has(k)) to.searchParams.set(k, v);
+    return to;
+  }
+  return url;
+}
 
 function headersFor(path) {
   const out = {};
@@ -51,11 +68,12 @@ async function file(path) {
 const port = Number(process.env.PORT || 4173);
 createServer(async (req, res) => {
   try {
-    const request = await toRequest(req, port);
-    const url = new URL(request.url);
-    const sec = headersFor(url.pathname);
+    let request = await toRequest(req, port);
+    const sec = headersFor(new URL(request.url).pathname);
     const mw = await middleware(request.clone());
     if (mw) return send(res, mw, sec);
+    const url = rewrite(new URL(request.url));
+    if (url.href !== request.url) request = new Request(url, request);
     if (url.pathname.startsWith("/api/")) {
       const load = API[url.pathname];
       if (!load) return send(res, new Response("not found", { status: 404 }), sec);

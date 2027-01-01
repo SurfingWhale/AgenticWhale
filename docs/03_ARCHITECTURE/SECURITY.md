@@ -56,6 +56,10 @@ All in Vercel → agentic-whale → Settings → Environment Variables. None in 
 | `SALESPAL_INBOUND_SECRET` | Lead route to SalesPal | Leads can flow |
 | `AW_SITE_SECRET_<SITE>` | One per site that sends leads | That site can send |
 | `AW_GITHUB_TOKEN` | Read-only GitHub token (fine-grained, Contents: read, only `vibing_director`) for the dashboard's Vibing Director card | Optional |
+| `KV_REST_API_URL`, `KV_REST_API_TOKEN` | Upstash Redis (Vercel → Storage), where goals, the log and AI grants live ([Nahkoda](/03_ARCHITECTURE/NAVIGATOR)) | The navigator and OAuth |
+| `AW_MCP_KEY` | Owner key for MCP clients that send a fixed header, 32+ random characters | Optional |
+
+`AW_GITHUB_TOKEN` also feeds the navigator's pull request and CI checks when it can read the other SurfingWhale repositories (Metadata, Pull requests, Actions, Commit statuses, all read-only).
 
 The dashboard lists which ones are still missing, by name only.
 

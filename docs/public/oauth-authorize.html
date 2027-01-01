@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0F1418">
+<title>Izinin AI · AgenticWhale</title>
+<link rel="icon" type="image/png" href="/surfingwhale-logo.png">
+<link rel="stylesheet" href="/login.css">
+<script src="/oauth-authorize.js" defer></script>
+</head>
+<body>
+<main class="card consent">
+  <img src="/icons/icon-192.png" alt="" width="64" height="64">
+  <h1 id="title">Nyambungin AI…</h1>
+  <p id="msg" class="msg" role="alert" hidden></p>
+  <div id="ask" hidden>
+    <p><strong id="app">AI</strong> (<span id="host"></span>) minta akses ke AgenticWhale: tujuan lo, fokus, log progres, dan status semua app.</p>
+    <p class="hint">Yang dibaca AI dikirim ke penyedia AI-nya. Bisa diputus kapan aja di dashboard, bagian Akses AI.</p>
+    <fieldset class="scopes">
+      <label><input type="radio" name="scope" value="write" checked> Baca + catat (bisa nambah/ubah tujuan dan catat progres, semua bisa diurungkan)</label>
+      <label><input type="radio" name="scope" value="read"> Cuma baca</label>
+    </fieldset>
+    <button id="allow" class="btn" type="button">Izinin</button>
+    <button id="deny" class="btn btn-faceid" type="button">Tolak</button>
+  </div>
+</main>
+</body>
+</html>

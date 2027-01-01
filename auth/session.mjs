@@ -130,5 +130,5 @@ export function sameOrigin(request) {
 // Where to go after login: a path on this site only.
 export function safeNext(value) {
   const v = typeof value === "string" ? value : "";
-  return /^\/(?![\/\\])[^\s]*$/.test(v) && v.length < 300 && !v.startsWith("/api/") ? v : "/";
+  return /^\/(?![\/\\])[^\s]*$/.test(v) && v.length < 2048 && !v.startsWith("/api/") ? v : "/";
 }

@@ -6,15 +6,15 @@
 //       "skills" (no server, a repository of skills).
 export const APPS = [
   { id: "salespal", name: "Sales Pal", role: "app", job: "Panel sales: lead, penawaran, invoice", url: "https://salespal-alpha.vercel.app", repo: "SurfingWhale/sales_pal" },
-  { id: "finwhale", name: "FinWhale", role: "app", job: "Pembukuan pribadi", url: "https://financialdashboardwhale.vercel.app" },
-  { id: "craftleadtree", name: "CraftLeadTree", role: "app", job: "Papan ops: kerjaan dari invoice dibayar", url: "https://craftleadtree.vercel.app" },
+  { id: "finwhale", name: "FinWhale", role: "app", job: "Pembukuan pribadi", url: "https://financialdashboardwhale.vercel.app", repo: "SurfingWhale/Personal_Finance_Dashboard" },
+  { id: "craftleadtree", name: "CraftLeadTree", role: "app", job: "Papan ops: kerjaan dari invoice dibayar", url: "https://craftleadtree.vercel.app", repo: "SurfingWhale/CraftleadTree" },
   { id: "vibing-director", name: "Vibing Director", role: "skills", job: "Skill universal buat semua project", repo: "SurfingWhale/vibing_director" },
-  { id: "visufavor", name: "Visufavor", role: "site", site: "visufavor", job: "Situs, kirim lead", url: "https://visufavor.vercel.app" },
-  { id: "beuntamed", name: "BeUntamed", role: "site", site: "beuntamed", job: "Situs foto, kirim lead", url: "https://beuntamed-photo.vercel.app" },
-  { id: "untmd-sports", name: "UNTMD Sports", role: "site", site: "untmd-sports", job: "Situs, kirim lead", url: "https://untmd-sports.vercel.app" },
-  { id: "portfolio", name: "Surfing Whale Analyst", role: "site", site: "portfolio", job: "Portfolio, kirim lead", url: "https://surfing-whale.vercel.app" },
-  { id: "nobe-pawdel", name: "Nobe Pawdel", role: "site", site: "nobe-pawdel", job: "Situs klub padel, kirim lead", url: "https://nobepawdel.vercel.app" },
-  { id: "excelsio", name: "Excelsio Learning Camp", role: "site", site: "excelsio", job: "Situs kelas Excel, kirim lead", url: "https://excelsio-learning-camp.vercel.app" },
+  { id: "visufavor", name: "Visufavor", role: "site", site: "visufavor", job: "Situs, kirim lead", url: "https://visufavor.vercel.app", repo: "SurfingWhale/Visufavor" },
+  { id: "beuntamed", name: "BeUntamed", role: "site", site: "beuntamed", job: "Situs foto, kirim lead", url: "https://beuntamed-photo.vercel.app", repo: "SurfingWhale/BeUntamedPhoto" },
+  { id: "untmd-sports", name: "UNTMD Sports", role: "site", site: "untmd-sports", job: "Situs, kirim lead", url: "https://untmd-sports.vercel.app", repo: "SurfingWhale/UNTMD_SPORT" },
+  { id: "portfolio", name: "Surfing Whale Analyst", role: "site", site: "portfolio", job: "Portfolio, kirim lead", url: "https://surfing-whale.vercel.app", repo: "SurfingWhale/Surfing_Whale_Analyst" },
+  { id: "nobe-pawdel", name: "Nobe Pawdel", role: "site", site: "nobe-pawdel", job: "Situs klub padel, kirim lead", url: "https://nobepawdel.vercel.app", repo: "SurfingWhale/Nobe.Pawdel" },
+  { id: "excelsio", name: "Excelsio Learning Camp", role: "site", site: "excelsio", job: "Situs kelas Excel, kirim lead", url: "https://excelsio-learning-camp.vercel.app", repo: "SurfingWhale/ExcelsioLearningCamp" },
 ];
 
 // One HEAD-ish check per app: up (2xx-4xx answer), down (5xx, timeout, no

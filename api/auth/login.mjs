@@ -9,7 +9,7 @@ const back = (where, extra = {}) => new Response(null, { status: 303, headers: {
 export async function POST(request) {
   if (!sameOrigin(request)) return new Response("forbidden", { status: 403 });
   const raw = await request.text();
-  if (raw.length > 2000) return new Response("too large", { status: 413 });
+  if (raw.length > 6000) return new Response("too large", { status: 413 });
 
   let password = "", next = "/";
   if ((request.headers.get("content-type") || "").includes("application/json")) {

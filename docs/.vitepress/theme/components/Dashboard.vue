@@ -31,6 +31,48 @@ async function load() {
 }
 onMounted(load)
 
+// Fokus hari ini (/api/focus): the navigator's ranked next steps and the goals.
+type FocusItem = { urutan: number; judul: string; tujuan_id: string; tujuan: string; jenis: string; skor: number; alasan: string[]; link?: string }
+type Goal = { id: string; judul: string; prioritas: number; status: 'aktif' | 'ditahan' | 'selesai'; sumber: 'dia' | 'usulan'; langkah_berikut?: string; tenggat?: string; kata_dia?: string; proyek?: string }
+type Grant = { id: string; label: string; scope: string; usedAt: number }
+type Focus = { at: string; store: string | null; storeError?: string; github: string | null; versi: number; pin: any; focus: FocusItem[]; drift: { peringatan: string[] }; goals: Goal[]; grants: Grant[]; ownerKey: boolean }
+const nav = ref<Focus | null>(null)
+const navError = ref('')
+const navBusy = ref('')
+async function loadFocus() {
+  navError.value = ''
+  try {
+    const res = await fetch('/api/focus', { credentials: 'same-origin', cache: 'no-store' })
+    if (res.status === 401) { location.href = '/login?next=/'; return }
+    if (!res.ok) throw new Error(`status ${res.status}`)
+    nav.value = await res.json()
+  } catch (e: any) {
+    navError.value = navigator.onLine ? `Gagal ambil fokus (${e?.message || e})` : 'Lagi offline.'
+  }
+}
+async function navAction(body: Record<string, unknown>, key: string) {
+  navBusy.value = key
+  navError.value = ''
+  try {
+    const res = await fetch('/api/focus', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+    const j = await res.json().catch(() => ({}))
+    if (!res.ok) throw new Error(j.error || `status ${res.status}`)
+    await loadFocus()
+  } catch (e: any) {
+    navError.value = e?.message || String(e)
+  } finally {
+    navBusy.value = ''
+  }
+}
+const setStatus = (g: Goal, status: Goal['status']) => navAction({ action: 'status', id: g.id, status, versi: nav.value?.versi }, `${g.id}:${status}`)
+const approve = (g: Goal) => navAction({ action: 'setujui', id: g.id, versi: nav.value?.versi }, `${g.id}:ok`)
+const disconnect = (gr: Grant) => navAction({ action: 'putus', grant: gr.id }, `grant:${gr.id}`)
+const kindLabel = (k: string) => ({ fokus: 'Fokus lo', darurat: 'Darurat', tenggat: 'Tenggat', review: 'Nunggu lo', langkah: 'Langkah', setup: 'Setup' } as Record<string, string>)[k] || k
+const kindTone = (k: string) => k === 'darurat' ? 'is-bad' : k === 'tenggat' || k === 'review' ? 'is-warn' : k === 'fokus' ? 'is-ok' : ''
+const ago = (t: number) => t ? new Date(t).toLocaleString('id-ID', { timeZone: 'Asia/Jakarta', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '-'
+onMounted(loadFocus)
+function reloadAll() { load(); loadFocus() }
+
 // Face ID on this device (docs/public/passkey.js)
 const faceId = ref<'checking' | 'on' | 'off' | 'unsupported'>('checking')
 const faceMsg = ref('')
@@ -96,7 +138,7 @@ const label = (h: Health) => h.state === 'up' ? `Nyala${h.ms ? ` · ${h.ms} ms` 
       </div>
       <div class="aw-actions">
         <span v-if="when" class="aw-muted">Dicek {{ when }}</span>
-        <button class="aw-btn" :disabled="loading" @click="load">{{ loading ? 'Ngecek…' : 'Cek ulang' }}</button>
+        <button class="aw-btn" :disabled="loading" @click="reloadAll">{{ loading ? 'Ngecek…' : 'Cek ulang' }}</button>
       </div>
     </header>
 
@@ -108,6 +150,65 @@ const label = (h: Health) => h.state === 'up' ? `Nyala${h.ms ? ` · ${h.ms} ms` 
       <div class="aw-stat" :class="leadRoute && !leadRoute.set ? 'is-warn' : ''">
         <span class="aw-num">{{ !data ? '…' : leadRoute?.set ? 'Siap' : 'Belum' }}</span><span>rute lead ke Sales Pal</span>
       </div>
+    </section>
+
+    <div class="aw-grid" aria-label="Fokus hari ini">
+      <section class="aw-panel">
+        <h2>Fokus hari ini</h2>
+        <p v-if="navError" class="aw-error" role="alert">{{ navError }}</p>
+        <p v-for="w in nav?.drift.peringatan ?? []" :key="w" class="aw-drift">{{ w }}</p>
+        <ol class="aw-list aw-focus">
+          <li v-for="f in nav?.focus ?? []" :key="`${f.urutan}-${f.judul}`" class="aw-row aw-focus-row">
+            <span class="aw-rank">{{ f.urutan }}</span>
+            <div class="aw-main">
+              <a v-if="f.link" :href="f.link" target="_blank" rel="noopener noreferrer" class="aw-name aw-wrap">{{ f.judul }}</a>
+              <span v-else class="aw-name aw-wrap">{{ f.judul }}</span>
+              <span v-if="f.tujuan" class="aw-muted">{{ f.tujuan }}</span>
+              <span class="aw-why">{{ f.alasan.join(' ') }}</span>
+            </div>
+            <span class="aw-tag" :class="kindTone(f.jenis)">{{ kindLabel(f.jenis) }}</span>
+          </li>
+          <li v-if="!nav && !navError" class="aw-muted aw-row">Lagi ngitung…</li>
+          <li v-else-if="nav && !nav.focus.length" class="aw-muted aw-row aw-wrap">Belum ada yang perlu dikerjain. Tambah tujuan lewat AI: "isi tujuan gw di AgenticWhale".</li>
+        </ol>
+      </section>
+
+      <section class="aw-panel">
+        <h2>Tujuan lo</h2>
+        <p v-if="nav && !nav.store" class="aw-muted">Tujuan belum bisa disimpen: sambungin Upstash Redis di Vercel (Storage) dulu.</p>
+        <p v-else-if="nav?.storeError" class="aw-muted">{{ nav.storeError }}</p>
+        <ul class="aw-list">
+          <li v-for="g in nav?.goals ?? []" :key="g.id" class="aw-row aw-goal" :class="`is-${g.status}`">
+            <div class="aw-main">
+              <span class="aw-name aw-wrap">{{ g.judul }}</span>
+              <span class="aw-muted">Prioritas {{ g.prioritas }}<template v-if="g.tenggat"> · tenggat {{ g.tenggat }}</template><template v-if="g.langkah_berikut"> · {{ g.langkah_berikut }}</template></span>
+              <span class="aw-goal-actions">
+                <span v-if="g.sumber === 'usulan'" class="aw-tag is-warn">Usulan AI</span>
+                <button v-if="g.sumber === 'usulan'" class="aw-mini" :disabled="!!navBusy" @click="approve(g)">Setujui</button>
+                <button v-if="g.status !== 'aktif'" class="aw-mini" :disabled="!!navBusy" @click="setStatus(g, 'aktif')">Aktifin</button>
+                <button v-if="g.status === 'aktif'" class="aw-mini" :disabled="!!navBusy" @click="setStatus(g, 'ditahan')">Tahan</button>
+                <button v-if="g.status !== 'selesai'" class="aw-mini" :disabled="!!navBusy" @click="setStatus(g, 'selesai')">Selesai</button>
+              </span>
+            </div>
+            <span class="aw-tag" :class="g.status === 'aktif' ? 'is-ok' : ''">{{ g.status }}</span>
+          </li>
+          <li v-if="nav && nav.store && !nav.goals.length" class="aw-muted aw-row aw-wrap">Belum ada tujuan. Sambungin MCP ke Claude, terus bilang "isi tujuan gw di AgenticWhale".</li>
+        </ul>
+      </section>
+    </div>
+
+    <section class="aw-panel" aria-label="Akses AI">
+      <h2>Akses AI</h2>
+      <p class="aw-muted">AI yang boleh pakai AgenticWhale lewat MCP (<code>/api/mcp</code>). Cara nyambungin: <a href="/03_ARCHITECTURE/NAVIGATOR">Nahkoda</a>.</p>
+      <ul class="aw-list aw-short">
+        <li v-if="nav?.ownerKey" class="aw-row"><div class="aw-main"><span class="aw-name">Kunci pemilik (AW_MCP_KEY)</span><span class="aw-muted">Buat Claude Code, Cursor, dll. Putus: hapus atau ganti di Vercel.</span></div><span class="aw-tag is-ok">Baca + catat</span></li>
+        <li v-for="gr in nav?.grants ?? []" :key="gr.id" class="aw-row">
+          <div class="aw-main"><span class="aw-name">{{ gr.label }}</span><span class="aw-muted">Terakhir dipakai {{ ago(gr.usedAt) }}</span></div>
+          <span class="aw-tag">{{ gr.scope === 'write' ? 'Baca + catat' : 'Cuma baca' }}</span>
+          <button class="aw-mini" :disabled="!!navBusy" @click="disconnect(gr)">Putus</button>
+        </li>
+        <li v-if="nav && !nav.ownerKey && !nav.grants.length" class="aw-muted aw-row">Belum ada AI yang nyambung.</li>
+      </ul>
     </section>
 
     <section class="aw-panel" aria-label="Kabar dari app">
@@ -240,6 +341,16 @@ const label = (h: Health) => h.state === 'up' ? `Nyala${h.ms ? ` · ${h.ms} ms` 
 .aw-faceid p { margin: 0; }
 .aw-links { display: flex; flex-wrap: wrap; gap: 8px; }
 .aw-links a { padding: 6px 12px; border-radius: 8px; background: var(--vp-c-default-soft); text-decoration: none; font-weight: 500; }
+/* Fokus hari ini, Tujuan lo, Akses AI */
+.aw-focus-row, .aw-goal { align-items: flex-start; }
+.aw-rank { flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--vp-c-default-soft); font-size: 13px; font-weight: 700; display: grid; place-items: center; }
+.aw-wrap { white-space: normal; overflow-wrap: anywhere; }
+.aw-why { font-size: 13px; color: var(--vp-c-text-2); line-height: 1.4; }
+.aw-drift { font-size: 13px; margin: 0 0 8px; padding: 8px 10px; border-radius: 8px; background: var(--vp-c-warning-soft); color: var(--vp-c-warning-1); line-height: 1.4; }
+.aw-goal-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; align-items: center; }
+.aw-goal.is-selesai .aw-name, .aw-goal.is-ditahan .aw-name { color: var(--vp-c-text-2); }
+.aw-mini { font-size: 12px; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--vp-c-divider); background: var(--vp-c-bg); cursor: pointer; }
+.aw-mini:disabled { opacity: .5; cursor: default; }
 @media (max-width: 760px) {
   .aw-grid, .aw-stats, .aw-sources { grid-template-columns: 1fr; }
   .aw-list { height: 300px; }

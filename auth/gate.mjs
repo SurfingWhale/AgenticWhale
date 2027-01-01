@@ -8,6 +8,10 @@ const PUBLIC_EXACT = new Set([
   "/api/leads",                       // sites' servers; protected by HMAC instead
   "/api/auth/login", "/api/auth/logout",
   "/api/auth/passkey",               // owner-only steps check the session inside
+  // MCP for AIs: each call checks its own OAuth token or the owner key.
+  "/api/mcp", "/api/oauth/register", "/api/oauth/token", "/api/oauth/meta",
+  "/.well-known/oauth-protected-resource", "/.well-known/oauth-protected-resource/api/mcp",
+  "/.well-known/oauth-authorization-server",
 ]);
 const PUBLIC_PREFIX = ["/icons/"];
 

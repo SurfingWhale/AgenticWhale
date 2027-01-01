@@ -73,6 +73,7 @@ export default defineConfig({
         text: 'System',
         items: [
           { text: 'Architecture', link: '/03_ARCHITECTURE/SYSTEM_OVERVIEW' },
+          { text: 'Nahkoda (navigator)', link: '/03_ARCHITECTURE/NAVIGATOR' },
           { text: 'AI Access Pattern', link: '/03_ARCHITECTURE/AI_ACCESS_PATTERN' },
           { text: 'Lead Routing', link: '/03_ARCHITECTURE/LEAD_ROUTING' },
           { text: 'Security', link: '/03_ARCHITECTURE/SECURITY' },

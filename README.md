@@ -11,12 +11,16 @@ Live at `agentic-whale.vercel.app` (owner login). Installable as an app (PWA).
 | Dashboard | `/` | Each app's health, live news from Sales Pal (leads in), FinWhale (up, AI connector) and Vibing Director (skills, last update), which sites can send leads, which secrets are still missing |
 | Library | `/library` and the docs | Vision, architecture, decisions, experiments |
 | Lead door | `POST /api/leads` | Signed leads from every site, checked and routed to SalesPal ([Lead Routing](docs/03_ARCHITECTURE/LEAD_ROUTING.md)) |
+| Nahkoda | `/` (Fokus hari ini) and `POST /api/mcp` | His goals, the one focus he pinned and a progress log; ranks what to do next with reasons, for the dashboard and for any AI over MCP ([Nahkoda](docs/03_ARCHITECTURE/NAVIGATOR.md)) |
 | Login | `/login` | Owner only: password, or Face ID once added on the dashboard ([Security](docs/03_ARCHITECTURE/SECURITY.md)) |
 
 ```text
 middleware.js        owner gate for every page and file
 auth/                session cookie and the public-path list
-api/                 Vercel functions: leads, status, auth/login, auth/logout
+api/                 Vercel functions: leads, status, focus, mcp, oauth/*, auth/*
+store/               private key-value store (Upstash Redis), memory store for tests
+navigator/           goals, log, focus ranking, drift check, GitHub signals
+mcp/                 the MCP server and its tools
 gateway/             lead routing, signatures, rate limits, the app list (apps.mjs), live news (sources.mjs)
 docs/                VitePress: dashboard (index.md), library, theme, PWA files in public/
 scripts/             CSP check after build, local preview server

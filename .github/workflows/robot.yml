@@ -1,0 +1,36 @@
+# Robot click-through of the dashboard and the AI connector in a real
+# browser, against the local preview with an in-memory store. Sample data
+# only. Pictures are kept as the run's artifact.
+name: robot
+on:
+  workflow_dispatch:
+  push:
+    branches: ["claude/**"]
+permissions:
+  contents: read
+jobs:
+  robot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: npm install --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
+      - name: Start preview and run the robot
+        run: |
+          export AW_STORE=memory PORT=4173
+          export AW_ADMIN_PASSWORD="robot-$(openssl rand -hex 12)" AW_SESSION_SECRET="$(openssl rand -hex 32)" AW_MCP_KEY="$(openssl rand -hex 24)"
+          node scripts/serve.mjs > preview.log 2>&1 &
+          for i in $(seq 1 30); do curl -s -o /dev/null http://localhost:4173/login && break; sleep 1; done
+          PW="$AW_ADMIN_PASSWORD" KEY="$AW_MCP_KEY" node test/robot/nahkoda.mjs
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: robot-shots
+          path: |
+            shots/
+            preview.log

@@ -12,7 +12,7 @@ AgenticWhale is the owner's door to every project. Only the owner gets in. The o
 | `GET /api/status` | Owner only | The middleware, then the function checks the session again. It asks Sales Pal for lead counts with a signed request (`SALESPAL_INBOUND_SECRET`), FinWhale only whether it answers, GitHub for Vibing Director's skills |
 | `POST /api/leads` | His sites' servers | HMAC signature per site, 5-minute window, schema v1, spam check, rate limits ([Lead Routing](/03_ARCHITECTURE/LEAD_ROUTING)) |
 | `GET /api/leads` | Anyone | Says only that the door exists |
-| `/login`, `/api/auth/*`, `/offline`, icons, manifest, `sw.js`, `robots.txt` | Anyone | Contain nothing private |
+| `/login`, `/api/auth/*`, `/passkey.js`, `/offline`, icons, manifest, `sw.js`, `robots.txt` | Anyone | Contain nothing private. Adding a passkey checks the session inside |
 
 The public list lives in one place, `auth/gate.mjs`. Anything not on it needs the session.
 
@@ -26,7 +26,18 @@ The public list lives in one place, `auth/gate.mjs`. Anything not on it needs th
 - If either secret is missing or too short, nobody can log in. It fails closed.
 - Logging out clears the cookie and the browser's cache and storage for the site.
 
-To log everyone out at once, change `AW_SESSION_SECRET` in Vercel and redeploy.
+- Spaces, line breaks or quotes around the password, in Vercel or typed, are ignored. Letters and their case still count.
+
+To log everyone out at once, change `AW_SESSION_SECRET` in Vercel and redeploy. That also removes every Face ID passkey.
+
+## Face ID (passkey)
+
+- Added on the dashboard (**Face ID → Aktifin Face ID**) while signed in with the password. The phone creates a passkey; its private key never leaves the phone's secure chip.
+- There is no database. The server seals the passkey's public key with `AW_SESSION_SECRET` and keeps it on that device in an `HttpOnly` cookie `aw_pk` (path `/api/auth`, about a year). Nobody can forge it without the secret.
+- Signing in: a one-time challenge (sealed in a 5-minute cookie), Face ID required (`userVerification: required`), signature checked against the sealed key, then the normal session cookie. Origin and site (`rpID` = the host) are checked, so another site can't use it.
+- The password stays as the way in when Face ID isn't set up, the browser's data was cleared, or on a new device.
+- Public steps (`login-options`, `login`) are rate limited per address. Adding or removing a passkey needs the password session.
+- Code: `auth/passkey.mjs`, `api/auth/passkey/index.mjs`, `docs/public/passkey.js`; tests in `test/passkey.test.mjs` with a software authenticator.
 
 ## Headers (vercel.json)
 

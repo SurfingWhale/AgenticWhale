@@ -10,4 +10,25 @@
     out: "Udah keluar."
   }[q.get("e")];
   if (text) { var m = document.getElementById("msg"); m.textContent = text; m.hidden = false; }
+
+  // Face ID: show the button only when this device has a passkey. The
+  // options are fetched before the tap, so Face ID opens right on the tap.
+  var btn = document.getElementById("faceid");
+  var opts = null;
+  var load = function () { return window.AWPasskey.ready().then(function (o) { opts = o; btn.hidden = !o; }); };
+  if (window.AWPasskey) {
+    load();
+    btn.addEventListener("click", function () {
+      if (!opts) return;
+      btn.disabled = true; btn.textContent = "Nunggu Face ID…";
+      var o = opts; opts = null;
+      window.AWPasskey.signIn(o)
+        .then(function () { location.href = document.getElementById("next").value || "/"; })
+        .catch(function () {
+          btn.disabled = false; btn.textContent = "Masuk pakai Face ID";
+          var m = document.getElementById("msg"); m.textContent = "Face ID gak jalan. Coba lagi, atau masuk pakai password."; m.hidden = false;
+          load();
+        });
+    });
+  }
 })();

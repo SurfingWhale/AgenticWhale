@@ -25,6 +25,7 @@ export default defineConfig({
       }
     ],
     ['link', { rel: 'apple-touch-icon', href: '/icons/apple-touch-icon.png' }],
+    ['script', { src: '/passkey.js', defer: '' }],
     [
       'link',
       {

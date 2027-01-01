@@ -1,12 +1,13 @@
 // Which paths anyone may open. Everything else needs the owner's session.
 // Keep this list short: each entry is reachable by the whole internet.
 const PUBLIC_EXACT = new Set([
-  "/login", "/login.html", "/login.css", "/login.js",
+  "/login", "/login.html", "/login.css", "/login.js", "/passkey.js",
   "/offline", "/offline.html",
   "/robots.txt", "/favicon.ico", "/site.webmanifest", "/sw.js",
   "/surfingwhale-logo.png", "/safari-pinned-tab.svg",
   "/api/leads",                       // sites' servers; protected by HMAC instead
   "/api/auth/login", "/api/auth/logout",
+  "/api/auth/passkey",               // owner-only steps check the session inside
 ]);
 const PUBLIC_PREFIX = ["/icons/"];
 

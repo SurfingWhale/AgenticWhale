@@ -32,5 +32,8 @@
   },
   "overrides": {
     "vite": "^6.4.6"
+  },
+  "dependencies": {
+    "@simplewebauthn/server": "^14.2.1"
   }
 }

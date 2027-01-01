@@ -13,3 +13,4 @@ input:focus { outline: 2px solid #4EDEA3; outline-offset: 1px; }
 .msg { background: #3a2a14; color: #ffcf8a; padding: 8px 12px; border-radius: 8px; }
 .btn-faceid { width: 100%; margin: 0 0 16px; background: transparent; color: #4EDEA3; border: 1px solid #4EDEA3; }
 .btn-faceid[disabled] { opacity: .6; }
+.hint { font-size: 13px; margin: -4px 0 14px; }

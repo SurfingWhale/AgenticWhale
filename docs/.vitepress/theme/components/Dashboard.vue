@@ -36,20 +36,36 @@ const faceId = ref<'checking' | 'on' | 'off' | 'unsupported'>('checking')
 const faceMsg = ref('')
 const faceBusy = ref(false)
 const pk = () => (window as any).AWPasskey
+let addOpts: any = null
+async function prepare() {
+  try { addOpts = await pk().prepareAdd() } catch (e: any) { addOpts = null; faceMsg.value = `Gak bisa nyiapin Face ID: ${e?.message || e}` }
+}
 async function checkFaceId() {
   for (let i = 0; i < 20 && !pk(); i++) await new Promise((r) => setTimeout(r, 100))
   if (!pk() || !pk().supported()) { faceId.value = 'unsupported'; return }
   faceId.value = (await pk().ready()) ? 'on' : 'off'
+  if (faceId.value === 'off') await prepare()
 }
-async function addFaceId() {
-  faceBusy.value = true; faceMsg.value = ''
-  try { await pk().add(); faceId.value = 'on'; faceMsg.value = 'Face ID aktif di perangkat ini. Lain kali tinggal tap Masuk pakai Face ID.' }
-  catch (e: any) { faceMsg.value = e?.name === 'NotAllowedError' ? 'Dibatalin.' : `Gagal: ${e?.message || e}` }
-  finally { faceBusy.value = false }
+// Called straight from the tap: no await before WebAuthn, or Safari won't open Face ID.
+function addFaceId() {
+  faceMsg.value = ''
+  if (!addOpts || Date.now() - addOpts._at > 4 * 60_000) {
+    faceMsg.value = 'Lagi nyiapin Face ID, tap sekali lagi ya.'
+    prepare()
+    return
+  }
+  faceBusy.value = true
+  faceMsg.value = 'Nunggu Face ID…'
+  const o = addOpts
+  addOpts = null
+  pk().addWith(o)
+    .then(() => { faceId.value = 'on'; faceMsg.value = 'Face ID aktif di perangkat ini. Lain kali tinggal tap Masuk pakai Face ID.' })
+    .catch((e: any) => { faceMsg.value = pk().explain(e); prepare() })
+    .finally(() => { faceBusy.value = false })
 }
 async function forgetFaceId() {
   faceBusy.value = true
-  try { await pk().forget(); faceId.value = 'off'; faceMsg.value = 'Face ID dilepas dari perangkat ini.' } finally { faceBusy.value = false }
+  try { await pk().forget(); faceId.value = 'off'; faceMsg.value = 'Face ID dilepas dari perangkat ini.'; await prepare() } finally { faceBusy.value = false }
 }
 onMounted(checkFaceId)
 

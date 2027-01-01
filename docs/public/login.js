@@ -15,7 +15,8 @@
   // options are fetched before the tap, so Face ID opens right on the tap.
   var btn = document.getElementById("faceid");
   var opts = null;
-  var load = function () { return window.AWPasskey.ready().then(function (o) { opts = o; btn.hidden = !o; }); };
+  var hint = document.getElementById("faceid-hint");
+  var load = function () { return window.AWPasskey.ready().then(function (o) { opts = o; btn.hidden = !o; hint.hidden = !!o || !window.AWPasskey.supported(); }); };
   if (window.AWPasskey) {
     load();
     btn.addEventListener("click", function () {
@@ -24,9 +25,9 @@
       var o = opts; opts = null;
       window.AWPasskey.signIn(o)
         .then(function () { location.href = document.getElementById("next").value || "/"; })
-        .catch(function () {
+        .catch(function (e) {
           btn.disabled = false; btn.textContent = "Masuk pakai Face ID";
-          var m = document.getElementById("msg"); m.textContent = "Face ID gak jalan. Coba lagi, atau masuk pakai password."; m.hidden = false;
+          var m = document.getElementById("msg"); m.textContent = window.AWPasskey.explain(e) + " Atau masuk pakai password."; m.hidden = false;
           load();
         });
     });

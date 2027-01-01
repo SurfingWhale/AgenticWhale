@@ -32,7 +32,8 @@ for (const [name, opts] of [["hp", devices["iPhone 13"]], ["desktop", { viewport
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) errors.push(m.text()); });
-  page.on("response", (r) => { if (r.status() >= 400 && !/\/login\?|\/api\/mcp$/.test(r.url())) errors.push(`${r.status()} ${r.url()}`); });
+  // 404 on login-options = "no Face ID on this device yet", expected here.
+  page.on("response", (r) => { if (r.status() >= 400 && !/\/login\?|\/api\/mcp$|\/api\/auth\/passkey\?step=login-options/.test(r.url())) errors.push(`${r.status()} ${r.url()}`); });
 
   await page.goto(`${BASE}/`);
   check(page.url().includes("/login"), `${name}: not logged in goes to login`);

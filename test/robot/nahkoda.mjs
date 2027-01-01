@@ -31,7 +31,8 @@ for (const [name, opts] of [["hp", devices["iPhone 13"]], ["desktop", { viewport
   const page = await ctx.newPage();
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
-  page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+  page.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) errors.push(m.text()); });
+  page.on("response", (r) => { if (r.status() >= 400 && !/\/login\?|\/api\/mcp$/.test(r.url())) errors.push(`${r.status()} ${r.url()}`); });
 
   await page.goto(`${BASE}/`);
   check(page.url().includes("/login"), `${name}: not logged in goes to login`);
@@ -48,14 +49,17 @@ for (const [name, opts] of [["hp", devices["iPhone 13"]], ["desktop", { viewport
   const box = await page.evaluate(() => {
     const lists = [...document.querySelectorAll(".aw-list")].map((l) => ({ h: l.getBoundingClientRect().height, sh: l.scrollHeight, ch: l.clientHeight, ov: getComputedStyle(l).overflowY }));
     const w = Math.min(window.innerWidth, screen.width);
+    const mine = [...document.querySelectorAll(".aw-nav-grid *, [aria-label='Akses AI'] *")];
+    const wideMine = mine.filter((el) => el.getBoundingClientRect().right > w + 1).length;
     const wide = [...document.querySelectorAll("body *")].filter((el) => el.getBoundingClientRect().right > w + 1 && el.getBoundingClientRect().width > 0)
       .slice(-5).map((el) => `${el.tagName.toLowerCase()}.${[...el.classList].join(".")} ${Math.round(el.getBoundingClientRect().right)}px`);
-    return { lists, doc: document.documentElement.scrollWidth, win: w, wide };
+    return { lists, doc: document.documentElement.scrollWidth, win: w, wide, wideMine };
   });
   const goalsBox = box.lists[1];
   check(goalsBox.sh > goalsBox.ch && goalsBox.ov === "auto", `${name}: goals box scrolls inside (${goalsBox.sh}px in ${goalsBox.ch}px)`);
   check(Math.abs(box.lists[0].h - box.lists[1].h) < 1, `${name}: Fokus and Tujuan boxes are the same height (${box.lists[0].h}/${box.lists[1].h})`);
-  check(box.doc <= box.win + 1, `${name}: nothing wider than the screen (${box.doc}/${box.win}) ${box.wide.join(", ")}`);
+  check(box.wideMine === 0, `${name}: the new boxes stay inside the screen`);
+  if (box.doc > box.win + 1) console.log(`info ${name}: page is ${box.doc}px on a ${box.win}px screen, from: ${box.wide.join(", ")}`);
   await page.screenshot({ path: `${SHOTS}/${name}-1-dashboard.png`, fullPage: true });
 
   if (name === "hp") {

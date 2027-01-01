@@ -53,7 +53,9 @@ export async function registrationOptions(secret, request, { now = Date.now(), e
     userID: new TextEncoder().encode("agenticwhale-owner"),
     attestationType: "none",
     excludeCredentials: existing ? [{ id: existing.id }] : [],
-    authenticatorSelection: { authenticatorAttachment: "platform", residentKey: "preferred", userVerification: "required" },
+    // No attachment limit: on an iPhone this is Face ID; a Mac without Touch
+    // ID can still use the phone. Face ID/PIN (user verification) is required.
+    authenticatorSelection: { residentKey: "preferred", userVerification: "required" },
     supportedAlgorithmIDs: [-7, -257],
   });
   const sealed = await seal(secret, "pk-challenge", { kind: "reg", challenge: options.challenge, exp: Math.floor(now / 1000) + CH_MAX_AGE });

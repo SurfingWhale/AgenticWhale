@@ -29,8 +29,15 @@ export const sessionSecret = (env = process.env) => {
   const s = env.AW_SESSION_SECRET || "";
   return s.length >= 32 ? s : "";
 };
+// Spaces, line breaks or quotes around a pasted value are not part of the
+// password (Vercel keeps whatever was pasted). Same cleaning on what is typed.
+export const cleanPassword = (v) => {
+  let s = typeof v === "string" ? v.normalize("NFC").trim() : "";
+  if (s.length >= 2 && ((s[0] === '"' && s.at(-1) === '"') || (s[0] === "'" && s.at(-1) === "'"))) s = s.slice(1, -1).trim();
+  return s;
+};
 export const adminPassword = (env = process.env) => {
-  const p = env.AW_ADMIN_PASSWORD || "";
+  const p = cleanPassword(env.AW_ADMIN_PASSWORD);
   return p.length >= 12 ? p : "";
 };
 export const configured = (env = process.env) => Boolean(sessionSecret(env) && adminPassword(env));
@@ -70,8 +77,30 @@ export async function verifyToken(secret, token, now = Date.now()) {
 // Password check: compare HMACs of both values, so the time taken does not
 // depend on how much of the password is right.
 export async function passwordMatches(given, expected, secret) {
-  if (!expected || !secret || typeof given !== "string" || !given || given.length > 256) return false;
+  if (typeof given !== "string" || given.length > 256) return false;
+  given = cleanPassword(given);
+  if (!expected || !secret || !given) return false;
   return same(await hmac(secret, `pw:${given}`), await hmac(secret, `pw:${expected}`));
+}
+
+// A small signed envelope for data the server hands to the browser and
+// wants back unchanged (passkey challenge, the registered passkey).
+// purpose keeps one kind from being used as another.
+export async function seal(secret, purpose, data) {
+  const payload = b64url(enc.encode(JSON.stringify(data)));
+  return `${payload}.${b64url(await hmac(secret, `${purpose}:${payload}`))}`;
+}
+export async function unseal(secret, purpose, token, now = Date.now()) {
+  if (!secret || typeof token !== "string" || token.length > 4096) return null;
+  const [payload, sig, extra] = token.split(".");
+  if (!payload || !sig || extra !== undefined) return null;
+  let got;
+  try { got = fromB64url(sig); } catch { return null; }
+  if (!same(got, await hmac(secret, `${purpose}:${payload}`))) return null;
+  let data;
+  try { data = JSON.parse(new TextDecoder().decode(fromB64url(payload))); } catch { return null; }
+  if (data?.exp && data.exp <= Math.floor(now / 1000)) return null;
+  return data;
 }
 
 export function readCookie(request, name = COOKIE) {

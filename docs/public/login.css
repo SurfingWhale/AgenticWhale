@@ -11,3 +11,5 @@ input { font: inherit; padding: 10px 12px; border-radius: 10px; border: 1px soli
 input:focus { outline: 2px solid #4EDEA3; outline-offset: 1px; }
 .btn { display: inline-block; margin-top: 8px; font: inherit; font-weight: 600; padding: 10px 14px; border: 0; border-radius: 10px; background: #4EDEA3; color: #0F1418; cursor: pointer; text-decoration: none; text-align: center; }
 .msg { background: #3a2a14; color: #ffcf8a; padding: 8px 12px; border-radius: 8px; }
+.btn-faceid { width: 100%; margin: 0 0 16px; background: transparent; color: #4EDEA3; border: 1px solid #4EDEA3; }
+.btn-faceid[disabled] { opacity: .6; }

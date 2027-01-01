@@ -31,6 +31,28 @@ async function load() {
 }
 onMounted(load)
 
+// Face ID on this device (docs/public/passkey.js)
+const faceId = ref<'checking' | 'on' | 'off' | 'unsupported'>('checking')
+const faceMsg = ref('')
+const faceBusy = ref(false)
+const pk = () => (window as any).AWPasskey
+async function checkFaceId() {
+  for (let i = 0; i < 20 && !pk(); i++) await new Promise((r) => setTimeout(r, 100))
+  if (!pk() || !pk().supported()) { faceId.value = 'unsupported'; return }
+  faceId.value = (await pk().ready()) ? 'on' : 'off'
+}
+async function addFaceId() {
+  faceBusy.value = true; faceMsg.value = ''
+  try { await pk().add(); faceId.value = 'on'; faceMsg.value = 'Face ID aktif di perangkat ini. Lain kali tinggal tap Masuk pakai Face ID.' }
+  catch (e: any) { faceMsg.value = e?.name === 'NotAllowedError' ? 'Dibatalin.' : `Gagal: ${e?.message || e}` }
+  finally { faceBusy.value = false }
+}
+async function forgetFaceId() {
+  faceBusy.value = true
+  try { await pk().forget(); faceId.value = 'off'; faceMsg.value = 'Face ID dilepas dari perangkat ini.' } finally { faceBusy.value = false }
+}
+onMounted(checkFaceId)
+
 const apps = computed(() => data.value?.apps.filter((a) => a.role !== 'site') ?? [])
 const sites = computed(() => data.value?.apps.filter((a) => a.role === 'site') ?? [])
 const upCount = computed(() => data.value?.apps.filter((a) => a.health.state === 'up').length ?? 0)
@@ -131,6 +153,19 @@ const label = (h: Health) => h.state === 'up' ? `Nyala${h.ms ? ` · ${h.ms} ms` 
       </ul>
     </section>
 
+    <section class="aw-panel aw-faceid" aria-label="Face ID">
+      <h2>Face ID</h2>
+      <p class="aw-muted" v-if="faceId === 'checking'">Ngecek…</p>
+      <p class="aw-muted" v-else-if="faceId === 'unsupported'">Browser ini gak dukung passkey.</p>
+      <p class="aw-muted" v-else-if="faceId === 'on'">Aktif di perangkat ini.</p>
+      <p class="aw-muted" v-else>Belum aktif di perangkat ini. Sekali aktifin, login cukup pakai Face ID.</p>
+      <div class="aw-actions">
+        <button v-if="faceId === 'off'" class="aw-btn" :disabled="faceBusy" @click="addFaceId">Aktifin Face ID</button>
+        <button v-if="faceId === 'on'" class="aw-btn" :disabled="faceBusy" @click="forgetFaceId">Lepas dari perangkat ini</button>
+      </div>
+      <p v-if="faceMsg" class="aw-note">{{ faceMsg }}</p>
+    </section>
+
     <section class="aw-panel">
       <h2>Library</h2>
       <nav class="aw-links">
@@ -185,6 +220,8 @@ const label = (h: Health) => h.state === 'up' ? `Nyala${h.ms ? ` · ${h.ms} ms` 
 .aw-facts dd { margin: 0; font-weight: 500; overflow-wrap: anywhere; }
 .aw-note { font-size: 12px; color: var(--vp-c-text-2); margin: auto 0 0; line-height: 1.4; }
 .aw-tag.is-bad { background: var(--vp-c-danger-soft); color: var(--vp-c-danger-1); }
+.aw-faceid .aw-actions { margin-top: 8px; }
+.aw-faceid p { margin: 0; }
 .aw-links { display: flex; flex-wrap: wrap; gap: 8px; }
 .aw-links a { padding: 6px 12px; border-radius: 8px; background: var(--vp-c-default-soft); text-decoration: none; font-weight: 500; }
 @media (max-width: 760px) {

@@ -11,7 +11,7 @@ Live at `agentic-whale.vercel.app` (owner login). Installable as an app (PWA).
 | Dashboard | `/` | Each app's health, live news from Sales Pal (leads in), FinWhale (up, AI connector) and Vibing Director (skills, last update), which sites can send leads, which secrets are still missing |
 | Library | `/library` and the docs | Vision, architecture, decisions, experiments |
 | Lead door | `POST /api/leads` | Signed leads from every site, checked and routed to SalesPal ([Lead Routing](docs/03_ARCHITECTURE/LEAD_ROUTING.md)) |
-| Login | `/login` | Owner only ([Security](docs/03_ARCHITECTURE/SECURITY.md)) |
+| Login | `/login` | Owner only: password, or Face ID once added on the dashboard ([Security](docs/03_ARCHITECTURE/SECURITY.md)) |
 
 ```text
 middleware.js        owner gate for every page and file

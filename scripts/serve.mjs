@@ -15,6 +15,7 @@ const API = {
   "/api/status": () => import("../api/status.mjs"),
   "/api/auth/login": () => import("../api/auth/login.mjs"),
   "/api/auth/logout": () => import("../api/auth/logout.mjs"),
+  "/api/auth/passkey": () => import("../api/auth/passkey/index.mjs"),
 };
 
 function headersFor(path) {

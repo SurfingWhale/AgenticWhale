@@ -48,6 +48,10 @@ A site whose secret is missing gets `503` and keeps working: each site still sav
 
 `GET /api/leads` only says the door exists. Which sites and routes are set up is on the owner's dashboard (`GET /api/status`, login required).
 
+## Lead counts on the dashboard
+
+AgenticWhale asks SalesPal `GET /api/agentic/status`, signed with `SALESPAL_INBOUND_SECRET` over the text `GET /api/agentic/status`. SalesPal answers counts only (last 24 hours, last 7 days, per site, time of the last lead), never names or contacts. Code: `gateway/sources.mjs` here, `lib/intake/status.mjs` in SalesPal.
+
 ## Limits
 
 - The rate limit lives in each instance's memory: it stops a burst, not a slow flood across many instances. Moving the counters to a store is the next step if spam gets through.

@@ -8,7 +8,7 @@ Live at `agentic-whale.vercel.app` (owner login). Installable as an app (PWA).
 
 | Part | Where | What it does |
 |---|---|---|
-| Dashboard | `/` | Each app's health, which sites can send leads, which secrets are still missing |
+| Dashboard | `/` | Each app's health, live news from Sales Pal (leads in), FinWhale (up, AI connector) and Vibing Director (skills, last update), which sites can send leads, which secrets are still missing |
 | Library | `/library` and the docs | Vision, architecture, decisions, experiments |
 | Lead door | `POST /api/leads` | Signed leads from every site, checked and routed to SalesPal ([Lead Routing](docs/03_ARCHITECTURE/LEAD_ROUTING.md)) |
 | Login | `/login` | Owner only ([Security](docs/03_ARCHITECTURE/SECURITY.md)) |
@@ -17,7 +17,7 @@ Live at `agentic-whale.vercel.app` (owner login). Installable as an app (PWA).
 middleware.js        owner gate for every page and file
 auth/                session cookie and the public-path list
 api/                 Vercel functions: leads, status, auth/login, auth/logout
-gateway/             lead routing, signatures, rate limits, the app list (apps.mjs)
+gateway/             lead routing, signatures, rate limits, the app list (apps.mjs), live news (sources.mjs)
 docs/                VitePress: dashboard (index.md), library, theme, PWA files in public/
 scripts/             CSP check after build, local preview server
 test/                node --test

@@ -47,24 +47,27 @@ for (const [name, opts] of [["hp", devices["iPhone 13"]], ["desktop", { viewport
   // Fixed-height boxes that scroll inside, same size side by side.
   const box = await page.evaluate(() => {
     const lists = [...document.querySelectorAll(".aw-list")].map((l) => ({ h: l.getBoundingClientRect().height, sh: l.scrollHeight, ch: l.clientHeight, ov: getComputedStyle(l).overflowY }));
-    return { lists, doc: document.documentElement.scrollWidth, win: window.innerWidth };
+    const w = Math.min(window.innerWidth, screen.width);
+    const wide = [...document.querySelectorAll("body *")].filter((el) => el.getBoundingClientRect().right > w + 1 && el.getBoundingClientRect().width > 0)
+      .slice(-5).map((el) => `${el.tagName.toLowerCase()}.${[...el.classList].join(".")} ${Math.round(el.getBoundingClientRect().right)}px`);
+    return { lists, doc: document.documentElement.scrollWidth, win: w, wide };
   });
   const goalsBox = box.lists[1];
   check(goalsBox.sh > goalsBox.ch && goalsBox.ov === "auto", `${name}: goals box scrolls inside (${goalsBox.sh}px in ${goalsBox.ch}px)`);
   check(Math.abs(box.lists[0].h - box.lists[1].h) < 1, `${name}: Fokus and Tujuan boxes are the same height (${box.lists[0].h}/${box.lists[1].h})`);
-  check(box.doc <= box.win + 1, `${name}: nothing wider than the screen (${box.doc}/${box.win})`);
+  check(box.doc <= box.win + 1, `${name}: nothing wider than the screen (${box.doc}/${box.win}) ${box.wide.join(", ")}`);
   await page.screenshot({ path: `${SHOTS}/${name}-1-dashboard.png`, fullPage: true });
 
   if (name === "hp") {
     // Tahan a goal, approve the AI's proposal.
     const row = page.locator(".aw-goal", { hasText: "Tujuan contoh nomor 1" }).first();
     await row.locator("button", { hasText: "Tahan" }).click();
-    await page.waitForFunction(() => [...document.querySelectorAll(".aw-goal")].some((r) => r.textContent.includes("Tujuan contoh nomor 1") && r.textContent.includes("ditahan")));
+    await page.locator(".aw-goal.is-ditahan", { hasText: "Tujuan contoh nomor 1" }).first().waitFor();
     check(true, "hp: Tahan puts the goal on hold");
     const ide = page.locator(".aw-goal", { hasText: "Ide dari AI" });
     check(await ide.locator("text=Usulan AI").count() === 1, "hp: AI proposal is marked Usulan AI");
     await ide.locator("button", { hasText: "Setujui" }).click();
-    await page.waitForFunction(() => ![...document.querySelectorAll(".aw-goal")].some((r) => r.textContent.includes("Ide dari AI") && r.textContent.includes("Usulan AI")));
+    await page.locator(".aw-goal", { hasText: "Ide dari AI" }).locator("text=Usulan AI").waitFor({ state: "detached" });
     check(true, "hp: Setujui makes it his");
     const hist = await tool(KEY, "riwayat", {});
     check(hist.perubahan_tujuan.some((c) => c.by === "Fauzy (dashboard)"), "dashboard changes land in the history");
@@ -93,9 +96,12 @@ for (const [name, opts] of [["hp", devices["iPhone 13"]], ["desktop", { viewport
     await page.screenshot({ path: `${SHOTS}/hp-3-akses-ai.png`, fullPage: true });
     await grant.locator("button", { hasText: "Putus" }).click();
     await page.waitForSelector("text=Kunci pemilik");
-    await page.waitForFunction(() => !document.body.textContent.includes("Terakhir dipakai"));
+    await page.locator(".aw-row", { hasText: "Terakhir dipakai" }).first().waitFor({ state: "detached" });
     check((await mcp(tok.access_token, "tools/list")).status === 401, "hp: Putus stops Claude's token at once");
   }
+  await page.goto(`${BASE}/`);
+  await page.waitForSelector(".aw-focus .aw-rank", { timeout: 20000 });
+  await page.screenshot({ path: `${SHOTS}/${name}-4-akhir.png`, fullPage: true });
   check(errors.length === 0, `${name}: no browser errors${errors.length ? `: ${errors.join(" | ")}` : ""}`);
   await ctx.close();
 }

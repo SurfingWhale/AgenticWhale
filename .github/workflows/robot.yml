@@ -7,7 +7,7 @@ on:
   push:
     branches: ["claude/**"]
 permissions:
-  contents: read
+  contents: write   # pushes the pictures to the robot-shots branch
 jobs:
   robot:
     runs-on: ubuntu-latest
@@ -34,3 +34,12 @@ jobs:
           path: |
             shots/
             preview.log
+      - name: Pictures to the robot-shots branch (no deploy)
+        if: always()
+        run: |
+          [ -d shots ] || exit 0
+          mkdir /tmp/pub && cp -r shots /tmp/pub/ && cd /tmp/pub
+          echo '{"git":{"deploymentEnabled":false}}' > vercel.json
+          git init -q -b robot-shots && git add -A
+          git -c user.name=robot -c user.email=robot@users.noreply.github.com commit -q -m "robot ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" robot-shots

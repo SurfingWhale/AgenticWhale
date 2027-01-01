@@ -152,7 +152,7 @@ const label = (h: Health) => h.state === 'up' ? `Nyala${h.ms ? ` · ${h.ms} ms` 
       </div>
     </section>
 
-    <div class="aw-grid" aria-label="Fokus hari ini">
+    <div class="aw-grid aw-nav-grid" aria-label="Fokus hari ini">
       <section class="aw-panel">
         <h2>Fokus hari ini</h2>
         <p v-if="navError" class="aw-error" role="alert">{{ navError }}</p>
@@ -181,7 +181,7 @@ const label = (h: Health) => h.state === 'up' ? `Nyala${h.ms ? ` · ${h.ms} ms` 
           <li v-for="g in nav?.goals ?? []" :key="g.id" class="aw-row aw-goal" :class="`is-${g.status}`">
             <div class="aw-main">
               <span class="aw-name aw-wrap">{{ g.judul }}</span>
-              <span class="aw-muted">Prioritas {{ g.prioritas }}<template v-if="g.tenggat"> · tenggat {{ g.tenggat }}</template><template v-if="g.langkah_berikut"> · {{ g.langkah_berikut }}</template></span>
+              <span class="aw-muted aw-wrap">Prioritas {{ g.prioritas }}<template v-if="g.tenggat"> · tenggat {{ g.tenggat }}</template><template v-if="g.langkah_berikut"> · {{ g.langkah_berikut }}</template></span>
               <span class="aw-goal-actions">
                 <span v-if="g.sumber === 'usulan'" class="aw-tag is-warn">Usulan AI</span>
                 <button v-if="g.sumber === 'usulan'" class="aw-mini" :disabled="!!navBusy" @click="approve(g)">Setujui</button>
@@ -342,6 +342,7 @@ const label = (h: Health) => h.state === 'up' ? `Nyala${h.ms ? ` · ${h.ms} ms` 
 .aw-links { display: flex; flex-wrap: wrap; gap: 8px; }
 .aw-links a { padding: 6px 12px; border-radius: 8px; background: var(--vp-c-default-soft); text-decoration: none; font-weight: 500; }
 /* Fokus hari ini, Tujuan lo, Akses AI */
+.aw-nav-grid > .aw-panel { min-width: 0; }
 .aw-focus-row, .aw-goal { align-items: flex-start; }
 .aw-rank { flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--vp-c-default-soft); font-size: 13px; font-weight: 700; display: grid; place-items: center; }
 .aw-wrap { white-space: normal; overflow-wrap: anywhere; }

@@ -83,7 +83,7 @@ for (const [name, opts] of [["hp", devices["iPhone 13"]], ["desktop", { viewport
     check(/Izinin Claude\?/.test(await page.locator("#title").innerText()), "hp: consent page names Claude");
     await page.screenshot({ path: `${SHOTS}/hp-2-izinin.png`, fullPage: true });
     await page.click("#allow");
-    await page.waitForURL(/claude\.ai/);
+    await page.waitForURL((u) => u.host === "claude.ai");
     const code = new URL(landed).searchParams.get("code");
     check(Boolean(code) && new URL(landed).searchParams.get("state") === "robot", "hp: Izinin sends a code back to Claude");
     const tok = await (await fetch(`${BASE}/api/oauth/token`, { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ grant_type: "authorization_code", code, code_verifier: verifier, client_id: q.client_id, redirect_uri: q.redirect_uri, resource: q.resource }) })).json();

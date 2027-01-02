@@ -87,6 +87,7 @@ export default defineConfig({
         text: 'Knowledge',
         items: [
           { text: 'Research', link: '/06_RESEARCH/' },
+          { text: 'Engineering Flow', link: '/06_RESEARCH/RES-0001-engineering-flow' },
           { text: 'Experiments', link: '/07_EXPERIMENTS/' },
           { text: 'Decisions', link: '/08_DECISIONS/' }
         ]

@@ -2,6 +2,10 @@
 
 Use this directory for technology evaluations and learning notes.
 
+## Research notes
+
+- [RES-0001: From idea to tested release with coding agents](/06_RESEARCH/RES-0001-engineering-flow) (Exploring)
+
 ## Suggested research topics
 
 - Containerization: Docker and alternatives

@@ -1,0 +1,28 @@
+# Checks the live AI connector doors from outside, like Claude does, without
+# logging in: discovery, the 401 challenge, client registration, whether the
+# store answers (token endpoint), and the consent page redirect.
+name: prod-check
+on:
+  workflow_dispatch:
+  push:
+    branches: ["claude/**"]
+    paths: [".github/workflows/prod-check.yml"]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Live connector checks
+        run: |
+          B=https://agentic-whale.vercel.app
+          show() { echo "== $1"; curl -s -i "${@:2}" | sed -n '1,25p' | grep -iv "^set-cookie"; echo; }
+          show "POST /api/mcp no auth" -X POST $B/api/mcp -H 'content-type: application/json' -H 'accept: application/json, text/event-stream' -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"check","version":"1"}}}'
+          show "GET /api/mcp" $B/api/mcp -H 'accept: text/event-stream'
+          show "resource meta" $B/.well-known/oauth-protected-resource/api/mcp
+          show "server meta" $B/.well-known/oauth-authorization-server
+          show "server meta path form" $B/.well-known/oauth-authorization-server/api/mcp
+          show "openid config" $B/.well-known/openid-configuration
+          show "register" -X POST $B/api/oauth/register -H 'content-type: application/json' -d '{"client_name":"Claude","redirect_uris":["https://claude.ai/api/mcp/auth_callback"],"grant_types":["authorization_code","refresh_token"],"response_types":["code"],"token_endpoint_auth_method":"none"}'
+          show "token with a made-up code (400 = store ok, 503 = no store)" -X POST $B/api/oauth/token -H 'content-type: application/x-www-form-urlencoded' --data 'grant_type=authorization_code&code=abc&code_verifier=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa&client_id=x&redirect_uri=https://claude.ai/api/mcp/auth_callback'
+          show "authorize (expect 302 to login)" "$B/oauth/authorize?response_type=code&client_id=x"

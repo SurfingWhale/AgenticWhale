@@ -1,3 +1,4 @@
+# rerun 1
 # Checks the live AI connector doors from outside, like Claude does, without
 # logging in: discovery, the 401 challenge, client registration, whether the
 # store answers (token endpoint), and the consent page redirect.

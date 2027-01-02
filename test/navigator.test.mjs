@@ -3,7 +3,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import crypto from "node:crypto";
-import { memoryStore, redisStore, getStore, resetMemoryStore } from "../store/kv.mjs";
+import { memoryStore, redisStore, getStore, resetMemoryStore, storeConfig, storeEnvNames } from "../store/kv.mjs";
 import { readGoals, changeGoals, undoLast, addLog, readLog, GoalError } from "../navigator/goals.mjs";
 import { rankFocus, driftCheck, repoOf } from "../navigator/focus.mjs";
 import { repoSignal } from "../navigator/github.mjs";
@@ -145,6 +145,12 @@ test("redis adapter: sends Upstash REST commands with the prefix", async () => {
   assert.equal(getStore({}), null);
   assert.equal(getStore({ KV_REST_API_URL: "https://a.upstash.io", KV_REST_API_TOKEN: "t" }).kind, "redis");
   assert.equal(getStore({ UPSTASH_REDIS_REST_URL: "http://plain", UPSTASH_REDIS_REST_TOKEN: "t" }), null, "https only");
+  assert.equal(storeConfig({ STORAGE_KV_REST_API_URL: "https://a.upstash.io", STORAGE_KV_REST_API_TOKEN: "t" }).from, "STORAGE_KV_REST_API_URL", "a prefix Vercel added");
+  assert.equal(storeConfig({ AW_UPSTASH_REDIS_REST_URL: "https://b.upstash.io", AW_UPSTASH_REDIS_REST_TOKEN: "t2" }).token, "t2");
+  const fromUrl = storeConfig({ REDIS_URL: "rediss://default:p%40ss@c-1.upstash.io:6379" });
+  assert.deepEqual([fromUrl.url, fromUrl.token], ["https://c-1.upstash.io", "p@ss"], "only a redis:// address");
+  assert.equal(storeConfig({ REDIS_URL: "redis://u:p@elsewhere.example:6379" }), null, "not Upstash: no REST API to call");
+  assert.deepEqual(storeEnvNames({ REDIS_URL: "x", STORAGE_KV_URL: "y", AW_MCP_KEY: "z" }), ["REDIS_URL", "STORAGE_KV_URL"]);
 });
 
 test("gate: the MCP and OAuth doors are public, the consent page is not", () => {

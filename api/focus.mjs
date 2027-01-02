@@ -8,6 +8,7 @@ import { isOwner, sameOrigin } from "../auth/session.mjs";
 import { snapshot } from "../navigator/snapshot.mjs";
 import { changeGoals, GoalError } from "../navigator/goals.mjs";
 import { services, readBody } from "../mcp/http.mjs";
+import { storeConfig, storeEnvNames } from "../store/kv.mjs";
 
 const json = (status, body) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
 
@@ -21,6 +22,8 @@ export async function GET(request, { fetchImpl = fetch } = {}) {
   return json(200, {
     at: s.at,
     store: s.store,
+    storeFrom: storeConfig()?.from || "",
+    storeEnv: s.store ? [] : storeEnvNames(),
     storeError: s.storeError,
     github: s.github,
     versi: s.doc.version,

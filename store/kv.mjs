@@ -12,13 +12,35 @@
 
 const PREFIX = "aw:";
 
+// Vercel may add a prefix of the owner's choosing (STORAGE_KV_REST_API_URL,
+// AW_UPSTASH_REDIS_REST_URL, ...), or give only a redis:// address. All work.
+const pair = (env, urlRe) => {
+  for (const k of Object.keys(env).sort()) {
+    const m = urlRe.exec(k);
+    if (!m) continue;
+    const token = env[k.replace(/URL$/, "TOKEN")];
+    const url = String(env[k] || "").trim();
+    if (/^https:\/\//.test(url) && token) return { url, token: String(token).trim(), from: k };
+  }
+  return null;
+};
 export function storeConfig(env = process.env) {
   if (env.AW_STORE === "memory") return { kind: "memory" };
-  const url = env.KV_REST_API_URL || env.UPSTASH_REDIS_REST_URL || "";
-  const token = env.KV_REST_API_TOKEN || env.UPSTASH_REDIS_REST_TOKEN || "";
-  if (/^https:\/\//.test(url) && token) return { kind: "redis", url: url.replace(/\/$/, ""), token };
-  return null;
+  let c = pair(env, /(^|_)KV_REST_API_URL$/) || pair(env, /(^|_)UPSTASH_REDIS_REST_URL$/);
+  if (!c) {
+    // rediss://default:<token>@<name>.upstash.io:6379 -> REST https://<name>.upstash.io
+    for (const k of Object.keys(env).sort().filter((k) => /(^|_)(REDIS_URL|KV_URL)$/.test(k))) {
+      try {
+        const u = new URL(String(env[k]).trim());
+        if (/^rediss?:$/.test(u.protocol) && u.hostname.endsWith(".upstash.io") && u.password) { c = { url: `https://${u.hostname}`, token: decodeURIComponent(u.password), from: k }; break; }
+      } catch { /* not a URL */ }
+    }
+  }
+  return c ? { kind: "redis", url: c.url.replace(/\/$/, ""), token: c.token, from: c.from } : null;
 }
+
+// Names only, never values: which Redis-looking variables this deployment sees.
+export const storeEnvNames = (env = process.env) => Object.keys(env).filter((k) => /REDIS|(^|_)KV_/.test(k)).sort();
 
 // --- Upstash REST: POST the command as a JSON array, get { result } back.
 function redisStore({ url, token }, fetchImpl = fetch) {

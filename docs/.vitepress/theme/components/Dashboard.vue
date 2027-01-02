@@ -35,7 +35,7 @@ onMounted(load)
 type FocusItem = { urutan: number; judul: string; tujuan_id: string; tujuan: string; jenis: string; skor: number; alasan: string[]; link?: string }
 type Goal = { id: string; judul: string; prioritas: number; status: 'aktif' | 'ditahan' | 'selesai'; sumber: 'dia' | 'usulan'; langkah_berikut?: string; tenggat?: string; kata_dia?: string; proyek?: string }
 type Grant = { id: string; label: string; scope: string; usedAt: number }
-type Focus = { at: string; store: string | null; storeError?: string; github: string | null; versi: number; pin: any; focus: FocusItem[]; drift: { peringatan: string[] }; goals: Goal[]; grants: Grant[]; ownerKey: boolean }
+type Focus = { at: string; store: string | null; storeEnv?: string[]; storeError?: string; github: string | null; versi: number; pin: any; focus: FocusItem[]; drift: { peringatan: string[] }; goals: Goal[]; grants: Grant[]; ownerKey: boolean }
 const nav = ref<Focus | null>(null)
 const navError = ref('')
 const navBusy = ref('')
@@ -175,7 +175,7 @@ const label = (h: Health) => h.state === 'up' ? `Nyala${h.ms ? ` · ${h.ms} ms` 
 
       <section class="aw-panel">
         <h2>Tujuan lo</h2>
-        <p v-if="nav && !nav.store" class="aw-muted">Tujuan belum bisa disimpen: sambungin Upstash Redis di Vercel (Storage) dulu.</p>
+        <p v-if="nav && !nav.store" class="aw-muted">Tujuan belum bisa disimpen: sambungin Upstash Redis di Vercel (Storage) ke Production dulu.<template v-if="nav.storeEnv?.length"> Yang kebaca: {{ nav.storeEnv.join(', ') }}.</template></p>
         <p v-else-if="nav?.storeError" class="aw-muted">{{ nav.storeError }}</p>
         <ul class="aw-list">
           <li v-for="g in nav?.goals ?? []" :key="g.id" class="aw-row aw-goal" :class="`is-${g.status}`">

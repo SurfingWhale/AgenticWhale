@@ -24,4 +24,6 @@ An agent that develops an application together with a busy solo owner.
 Read goals → listen for new complaints → pick one item → build → check it like the owner would → ship → write it down → repeat
 ```
 
+The steps behind this loop, and which ones still need a person, are in [RES-0001](/06_RESEARCH/RES-0001-engineering-flow).
+
 The technical skills are in the Vibing Director repository: `work-loop`, `project-checkup`, `human-robot-test`, `honest-writes`, `screen-review`, `delta-reads`.
